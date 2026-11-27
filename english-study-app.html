@@ -185,7 +185,7 @@ a.link-brand:active{transform:scale(.99)}
         student's own browser.
    ===================================================================== */
 
-const ACCESS_CODE = "";
+const ACCESS_CODE = "12345678";
 const APP_URL = "https://script.google.com/macros/s/AKfycbz8_JlJ62kT-uPvgnCGVpeuK74vnc8MfTiYRHbJ6KdXNRvAzfUPgqtqwKZpYjx_amSb/exec";
 // Photo shown next to your name in the header. Paste an image link or a
 // data: URL here. Leave "" to show your initials instead.
@@ -193,8 +193,8 @@ const AVATAR = "data:image/webp;base64,UklGRjorAABXRUJQVlA4IC4rAACwfgCdASrIAMgAP
 const TEACHER_NAME = "Youssef Mahmoud";
 const COURSE_LABEL = "Unlock 2";
 // Tapping the logo/name opens this page. Put your Telegram channel or
-// profile link here (e.g. "https://t.me/Youssef_Mahmoud"). "" = no link.
-const TELEGRAM_URL = "https://t.me/Youssef_Mahmoud";
+// profile link here (e.g. "https://t.me/Yousssef_Mahmoud"). "" = no link.
+const TELEGRAM_URL = "https://t.me/Yousssef_Mahmoud";
 
 const VOCAB = [
   /* ---------- Unit 1 (46 words) ---------- */
@@ -1118,6 +1118,7 @@ async function login(em) {
       if (email !== em) return;
       P = merge(P, fromWire(j.items));
       setSync("saved");
+      if (!Object.keys(P).length) dirty = true; // register the email in the sheet
       if (dirty) push(); else writeLocal();
     } catch (e) { if (email !== em) return; setSync("offline"); }
   } else sync = "local";
@@ -1144,7 +1145,7 @@ let unlocked = !ACCESS_CODE || lsGet(ACCESS_KEY) === ACCESS_CODE;
 let gateErr = false;
 let tab = "cards";
 const S = { cards: null, vocab: { phase: "setup" }, grammar: { phase: "setup" } };
-const CFG = { cards: { units: null, mode: "all" }, vocab: { units: null, mode: "all" }, grammar: { units: null, mode: "all" } };
+const CFG = { cards: { units: null, mode: "learning" }, vocab: { units: null, mode: "learning" }, grammar: { units: null, mode: "all" } };
 const $wrap = document.querySelector(".wrap");
 const $app = document.getElementById("app");
 const $top = document.getElementById("top");
@@ -1215,7 +1216,10 @@ const emptyNote = msg => `<section class="card note">${msg}</section>`;
 /* ---------- word filters (units + my words), shared by cards and vocab quiz ---------- */
 const inUnits = (v, cfg) => cfg.units === null || cfg.units.has(v.u);
 const modeOk = (v, m) => m === "all" || (m === "new" && !status(v)) || (m === "learning" && status(v) === "l") || (m === "known" && status(v) === "k");
-const poolFor = kind => vocab.filter(v => inUnits(v, CFG[kind]) && modeOk(v, CFG[kind].mode));
+// A student with nothing classified yet (first visit) would see an empty list, so
+// until the first word is marked, "learning" shows every word of the chosen units.
+const noneClassified = () => !vocab.some(v => status(v));
+const poolFor = kind => vocab.filter(v => inUnits(v, CFG[kind]) && (noneClassified() ? CFG[kind].mode === "learning" : modeOk(v, CFG[kind].mode)));
 const grammarPool = () => grammar.filter(g => inUnits(g, CFG.grammar));
 
 function filterView(kind) {
@@ -1229,8 +1233,9 @@ function filterView(kind) {
   }
   if (kind === "grammar") return h;
   const base = vocab.filter(v => inUnits(v, cfg));
-  const n = m => base.filter(v => modeOk(v, m)).length;
-  const modes = [["all", "كل الكلمات"], ["new", "كلمات لم أصنّفها بعد"], ["learning", "كلمات أتعلمها"], ["known", "كلمات أعرفها"]];
+  const n = m => first ? (m === "learning" ? base.length : 0) : base.filter(v => modeOk(v, m)).length;
+  const first = noneClassified();
+  const modes = [["learning", "كلمات أتعلمها"], ["known", "كلمات أعرفها"]];
   h += `<span class="lbl" id="mlbl-${kind}">نوع الكلمات</span><div class="opts tight" role="radiogroup" aria-labelledby="mlbl-${kind}">` +
     modes.map(([m, l]) => `<button type="button" role="radio" class="opt" aria-checked="${cfg.mode === m}" data-act="mode" data-m="${m}"><span>${l}</span><span class="mark">${n(m)}</span></button>`).join("") + "</div>";
   return h;
