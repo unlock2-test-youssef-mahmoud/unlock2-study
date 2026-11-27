@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>مذاكرة الإنجليزي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f6fb; --card:#ffffff; --text:#16233b; --muted:#5a6a82; --line:#d9e1ee;
+  --blue:#1f6feb; --blue-text:#1f6feb; --blue-soft:#e8f0fe;
+  --amber:#f2b01e; --on-amber:#2a1c00; --amber-soft:#fff3d0;
+  --ok:#1a7f37; --ok-bg:#e5f6ea; --bad:#cf222e; --bad-bg:#fdecee;
+  --shadow:0 2px 10px rgba(22,35,59,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1320; --card:#162033; --text:#e8eef9; --muted:#9fb0c8; --line:#2a3850;
+    --blue-text:#6aa6ff; --blue-soft:#18294a; --amber-soft:#3a2f10;
+    --ok:#4cc16a; --ok-bg:#12301c; --bad:#ff7b84; --bad-bg:#3a161b; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.6;
+}
+button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:1.25rem;margin:4px 0 14px;font-weight:800}
+h2{font-size:1.2rem;margin:0 0 10px;font-weight:800}
+p{margin:0 0 10px}
+:focus-visible{outline:3px solid var(--blue-text);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);padding:5px;border-radius:16px;margin-bottom:14px}
+.tabs button{border:0;border-radius:12px;padding:10px 4px;background:transparent;color:var(--muted);font-weight:700;font-size:.92rem;line-height:1.3;cursor:pointer}
+.tabs button[aria-current="page"]{background:var(--blue);color:#fff}
+
+/* cards & buttons */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.center{text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:14px;padding:12px 18px;min-height:50px;background:var(--blue);color:#fff;font-weight:700;font-size:1.05rem;cursor:pointer}
+.btn.amber{background:var(--amber);color:var(--on-amber)}
+.btn.ghost{background:transparent;color:var(--blue-text);border:2px solid var(--line)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:active:not(:disabled){transform:scale(.98)}
+.stack{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{color:var(--muted)}
+.lbl{display:block;color:var(--muted);font-size:.9rem;margin-bottom:4px}
+.hint{text-align:center;color:var(--muted);font-size:.9rem;margin:10px 0 14px}
+.note{text-align:center;color:var(--muted)}
+
+/* progress */
+.bar{display:flex;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar.thin{height:8px;margin-bottom:14px}
+.bar i{display:block;height:100%;transition:width .3s}
+.bar .k{background:var(--blue)}
+.bar .l{background:var(--amber)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:.9rem;font-weight:600}
+.pill::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--line)}
+.pill.k::before{background:var(--blue)}
+.pill.l::before{background:var(--amber)}
+
+/* flashcard */
+.scene{perspective:1000px}
+.flip{position:relative;display:block;width:100%;min-height:250px;border:0;padding:0;background:none;cursor:pointer;border-radius:22px;transform-style:preserve-3d;transition:transform .5s}
+.flip.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;border-radius:22px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg);background:var(--blue-soft);border-color:var(--blue)}
+.en{font-weight:800;color:var(--blue-text)}
+.en.big{font-size:2.3rem;line-height:1.2;word-break:break-word}
+.en.small{font-size:1.1rem;color:var(--muted);font-weight:600}
+.ar{font-size:2rem;font-weight:800;line-height:1.4;text-align:center}
+.pos{display:inline-block;padding:2px 14px;border-radius:99px;background:var(--amber-soft);font-weight:700;font-size:.95rem}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions:not(.show){visibility:hidden}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;color:var(--muted);font-weight:600;font-size:.95rem;margin-bottom:6px}
+.qword{font-size:2rem;font-weight:800;color:var(--blue-text);line-height:1.2;margin:2px 0 6px;word-break:break-word}
+.qtext{font-size:1.25rem;font-weight:700;line-height:1.6;margin:2px 0 14px}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:13px 16px;min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);font-size:1.08rem;cursor:pointer}
+.opt[aria-checked="true"]{border-color:var(--blue);background:var(--blue-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default;color:var(--text)}
+.opt .mark{margin-inline-start:auto;font-weight:800;font-size:1.2rem}
+.opt.ok .mark{color:var(--ok)}
+.opt.bad .mark{color:var(--bad)}
+.feedback{border-radius:14px;padding:12px 14px;margin:0 0 14px;border:2px solid}
+.feedback.ok{background:var(--ok-bg);border-color:var(--ok)}
+.feedback.bad{background:var(--bad-bg);border-color:var(--bad)}
+.feedback strong{display:block;font-size:1.05rem;margin-bottom:4px}
+.feedback.ok strong{color:var(--ok)}
+.feedback.bad strong{color:var(--bad)}
+.feedback p{margin:6px 0 0}
+.score{font-size:2.6rem;font-weight:800;color:var(--blue-text);line-height:1.2}
+.review{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;text-align:start}
+.review li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+
+/* gate */
+.gate input{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--text);font-size:1.1rem;text-align:center;margin-bottom:10px;min-height:52px}
+.err{color:var(--bad);font-weight:700;margin:10px 0 0;text-align:center}
+
+/* filters, account row */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:6px 14px;min-height:42px;font-weight:700;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.acct{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:-6px 0 12px}
+.link{background:none;border:0;color:var(--blue-text);font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 2px;margin-inline-start:auto}
+.pos.unit{background:var(--blue-soft);color:var(--blue-text)}
+.opts.tight{margin:0 0 14px}
+.gate .small{font-size:.9rem;color:var(--muted);margin-top:10px;text-align:center}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header id="top"></header>
+  <div id="app"></div>
+  <noscript><p class="note">يحتاج التطبيق إلى تفعيل جافاسكربت.</p></noscript>
+</div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   HOW TO EDIT YOUR CONTENT  (this is the only part you need to touch)
+   ---------------------------------------------------------------------
+   1) VOCAB   : one line per word.
+        { u:3, w:"Allow", p:"فعل", a:"يسمح" },
+      - u = the unit number the word belongs to (1, 2, 3, 4, 6, 7 ...).
+      - w = English word, a = Arabic meaning.
+      - p = part of speech in Arabic. OPTIONAL: leave "p" out and nothing is shown.
+      - Keep the comma at the end of every line.
+      - The same word may appear in two units, but a student's saved status is
+        kept per unit+word, so write it once per unit it belongs to.
+      - Give each word in a unit a different Arabic meaning (the quiz picks the
+        wrong options from the other words).
+      - You need at least 3 words in total for the vocabulary quiz.
+
+   2) GRAMMAR : one line per question.
+        { u:3, q:"She ____ to school.", o:["go","goes","going"], c:1, e:"شرح القاعدة بالعربي" },
+      - u = the unit number (used by the unit filter).
+      - q = the sentence, with ___ (3 or more underscores) where the gap is.
+            Questions with no gap (e.g. "Which sentence is correct?") work too.
+      - o = the options (3 recommended).
+      - c = index of the correct option, starting at 0
+            (0 = first option, 1 = second, 2 = third).
+      - e = Arabic explanation shown after the student checks the answer.
+            OPTIONAL: leave "e" out and no explanation box line is shown.
+      - Use \" if you need a double quote inside a string.
+
+   3) ACCESS_CODE : set a code such as "Unlock2026", or leave "" for no code.
+      NOTE: this only deters casual access. The code is visible to anyone
+      who views the page source, so don't rely on it for real security.
+
+   4) APP_URL : the Web app URL of the Google Apps Script in Code.gs.
+      - With it, every student's "learning / known" words are saved under
+        their email in your Google Sheet and follow them to any device.
+      - Leave "" and the app still works, but progress is saved only in that
+        student's own browser.
+   ===================================================================== */
+
+const ACCESS_CODE = "";
+const APP_URL = "https://script.google.com/macros/s/AKfycbz8_JlJ62kT-uPvgnCGVpeuK74vnc8MfTiYRHbJ6KdXNRvAzfUPgqtqwKZpYjx_amSb/exec";
+
+const VOCAB = [
+  /* ---------- Unit 1 (46 words) ---------- */
+  { u:1, w:"Cave", a:"كهف" },
+  { u:1, w:"Rock", a:"صخرة" },
+  { u:1, w:"Bridge", a:"جسر" },
+  { u:1, w:"Ancient", a:"قديم / أثري" },
+  { u:1, w:"Lake", a:"بحيرة" },
+  { u:1, w:"Woods", a:"غابة صغيرة" },
+  { u:1, w:"Field", a:"حقل" },
+  { u:1, w:"Rural", a:"ريفي" },
+  { u:1, w:"Countryside", a:"الريف" },
+  { u:1, w:"Capital", a:"عاصمة" },
+  { u:1, w:"Apartment", a:"شقة" },
+  { u:1, w:"Area", a:"منطقة" },
+  { u:1, w:"Traffic", a:"حركة المرور / زحام" },
+  { u:1, w:"Urban", a:"حضري" },
+  { u:1, w:"Modern", a:"حديث" },
+  { u:1, w:"Crowded", a:"مزدحم" },
+  { u:1, w:"Population", a:"عدد السكان" },
+  { u:1, w:"City center", a:"وسط المدينة" },
+  { u:1, w:"Pollution", a:"تلوث" },
+  { u:1, w:"Polluted", a:"ملوث" },
+  { u:1, w:"Local", a:"محلي" },
+  { u:1, w:"Clean", a:"نظيف" },
+  { u:1, w:"Strange", a:"غريب" },
+  { u:1, w:"Recognize", a:"يتعرّف على" },
+  { u:1, w:"Be located", a:"يقع (في)" },
+  { u:1, w:"Cheap", a:"رخيص" },
+  { u:1, w:"Expensive", a:"غالي" },
+  { u:1, w:"Opportunity", a:"فرصة" },
+  { u:1, w:"Expert", a:"خبير" },
+  { u:1, w:"Quiet", a:"هادئ" },
+  { u:1, w:"Noise", a:"ضوضاء" },
+  { u:1, w:"Beautiful", a:"جميل" },
+  { u:1, w:"Ugly", a:"قبيح" },
+  { u:1, w:"Boring", a:"ممل" },
+  { u:1, w:"Interesting", a:"ممتع / مثير للاهتمام" },
+  { u:1, w:"Destination", p:"اسم", a:"وجهة / مكان الوصول" },
+  { u:1, w:"Harbour", p:"اسم", a:"ميناء / مرفأ" },
+  { u:1, w:"Tower", p:"اسم", a:"برج" },
+  { u:1, w:"Monument", p:"اسم", a:"نصب تذكاري / معلم تاريخي" },
+  { u:1, w:"Goods", p:"اسم", a:"بضائع / سلع" },
+  { u:1, w:"Fireworks", p:"اسم", a:"ألعاب نارية" },
+  { u:1, w:"Canal", p:"اسم", a:"قناة مائية (من صنع الإنسان)" },
+  { u:1, w:"Gondola", p:"اسم", a:"جندول (قارب البندقية)" },
+  { u:1, w:"Man-made", p:"صفة", a:"من صنع الإنسان" },
+  { u:1, w:"Palace", p:"اسم", a:"قصر" },
+  { u:1, w:"Stilts", p:"اسم", a:"ركائز / أعمدة ترفع المبنى" },
+  /* ---------- Unit 2 (39 words) ---------- */
+  { u:2, w:"Celebrate", a:"يحتفل" },
+  { u:2, w:"Culture", a:"ثقافة" },
+  { u:2, w:"Fireworks", a:"ألعاب نارية" },
+  { u:2, w:"Gift", a:"هدية" },
+  { u:2, w:"Lucky", a:"محظوظ" },
+  { u:2, w:"Traditional", a:"تقليدي" },
+  { u:2, w:"History", a:"تاريخ" },
+  { u:2, w:"Dish", a:"طبق (أكلة)" },
+  { u:2, w:"Decorate", a:"يزيّن" },
+  { u:2, w:"Costume", a:"زي تنكري" },
+  { u:2, w:"Parade", a:"عرض / موكب" },
+  { u:2, w:"Sculpture", p:"اسم", a:"منحوتة" },
+  { u:2, w:"Melt", p:"فعل", a:"يذوب" },
+  { u:2, w:"Figure", p:"اسم", a:"شكل / تمثال" },
+  { u:2, w:"Activities", a:"أنشطة" },
+  { u:2, w:"Highlight", a:"أبرز حدث" },
+  { u:2, w:"Popular", a:"مشهور / محبوب" },
+  { u:2, w:"Visitors", a:"زوار" },
+  { u:2, w:"Entertainment", a:"ترفيه" },
+  { u:2, w:"Enjoy", a:"يستمتع" },
+  { u:2, w:"Display", p:"اسم", a:"عرض" },
+  { u:2, w:"Lecture", a:"محاضرة" },
+  { u:2, w:"Advertise", p:"فعل", a:"يعلن / يروّج" },
+  { u:2, w:"Economy", p:"اسم", a:"اقتصاد" },
+  { u:2, w:"Go to a festival / an event", a:"يذهب إلى مهرجان / فعالية" },
+  { u:2, w:"Go to a lecture", a:"يذهب إلى محاضرة" },
+  { u:2, w:"Go to university", a:"يذهب إلى الجامعة" },
+  { u:2, w:"Take a photo", a:"يلتقط صورة" },
+  { u:2, w:"Take care (of)", a:"يعتني (بـ)" },
+  { u:2, w:"Take part (in)", a:"يشارك (في)" },
+  { u:2, w:"Take your time", a:"خذ وقتك" },
+  { u:2, w:"Have a celebration / a party", a:"يقيم احتفالًا / حفلة" },
+  { u:2, w:"Have fun / a nice time", a:"يستمتع / يقضي وقتًا لطيفًا" },
+  { u:2, w:"Have a problem", a:"لديه مشكلة" },
+  { u:2, w:"Regret", p:"فعل", a:"يندم على / يأسف" },
+  { u:2, w:"Media coverage", p:"اسم", a:"تغطية إعلامية" },
+  { u:2, w:"Torch", p:"اسم", a:"شعلة / مشعل" },
+  { u:2, w:"Procession", p:"اسم", a:"موكب / مسيرة" },
+  { u:2, w:"Unique", p:"صفة", a:"فريد / مميز" },
+  /* ---------- Unit 3 (60 words) ---------- */
+  { u:3, w:"Collect", a:"يجمع" },
+  { u:3, w:"Record", a:"يسجّل" },
+  { u:3, w:"Free", a:"مجاني" },
+  { u:3, w:"Adverts", a:"إعلانات" },
+  { u:3, w:"Interests", a:"اهتمامات" },
+  { u:3, w:"Secret", a:"سري" },
+  { u:3, w:"Security", a:"أمان" },
+  { u:3, w:"Affect", a:"يؤثر على" },
+  { u:3, w:"Creative", a:"مبدع / إبداعي" },
+  { u:3, w:"Download", a:"يُنزّل / يحمّل" },
+  { u:3, w:"Educational", a:"تعليمي" },
+  { u:3, w:"Imagination", a:"خيال" },
+  { u:3, w:"Improve", a:"يحسّن" },
+  { u:3, w:"Information", a:"معلومات" },
+  { u:3, w:"Research", a:"بحث" },
+  { u:3, w:"Develop", a:"يطوّر" },
+  { u:3, w:"Equipment", a:"معدات" },
+  { u:3, w:"Bar code", a:"باركود" },
+  { u:3, w:"Look after", a:"يعتني بـ" },
+  { u:3, w:"Assistant", a:"مساعد" },
+  { u:3, w:"Care home", a:"دار رعاية" },
+  { u:3, w:"Deliver", a:"يوصّل" },
+  { u:3, w:"Disability", a:"إعاقة" },
+  { u:3, w:"Accident", a:"حادث" },
+  { u:3, w:"Surgery", a:"جراحة" },
+  { u:3, w:"Computer / Laptop", a:"كمبيوتر / لابتوب" },
+  { u:3, w:"Mouse", a:"فأرة (الحاسوب)" },
+  { u:3, w:"Keyboard", a:"لوحة مفاتيح" },
+  { u:3, w:"Key", a:"مفتاح (زر)" },
+  { u:3, w:"Tablet", a:"جهاز لوحي" },
+  { u:3, w:"Mobile device", a:"جهاز محمول" },
+  { u:3, w:"Battery", a:"بطارية" },
+  { u:3, w:"Charge / Charger", a:"يشحن / شاحن" },
+  { u:3, w:"Wi-Fi", a:"واي فاي" },
+  { u:3, w:"Go online", a:"يتصل بالإنترنت" },
+  { u:3, w:"Surf (the internet)", a:"يتصفح (الإنترنت)" },
+  { u:3, w:"Log in", a:"يسجّل الدخول" },
+  { u:3, w:"Password", a:"كلمة مرور" },
+  { u:3, w:"Turn on / off", a:"يشغّل / يطفئ" },
+  { u:3, w:"App", a:"تطبيق" },
+  { u:3, w:"Social media", a:"وسائل التواصل الاجتماعي" },
+  { u:3, w:"Text", a:"رسالة نصية / يرسل رسالة" },
+  { u:3, w:"The cloud", a:"التخزين السحابي" },
+  { u:3, w:"Memory", a:"ذاكرة" },
+  { u:3, w:"Shut down", a:"يغلق (الجهاز)" },
+  { u:3, w:"Lazy", a:"كسول" },
+  { u:3, w:"File", a:"ملف" },
+  { u:3, w:"Stupid", a:"غبي" },
+  { u:3, w:"Celebrities", a:"مشاهير" },
+  { u:3, w:"Viewers", a:"مشاهدون" },
+  { u:3, w:"Encourage", a:"يشجّع" },
+  { u:3, w:"Advice", a:"نصيحة" },
+  { u:3, w:"Compete", a:"يتنافس" },
+  { u:3, w:"Notice", a:"يلاحظ" },
+  { u:3, w:"Connect", a:"يربط / يوصّل" },
+  { u:3, w:"Control", a:"يتحكم في" },
+  { u:3, w:"Device", a:"جهاز" },
+  { u:3, w:"Expiration date", a:"تاريخ انتهاء الصلاحية" },
+  { u:3, w:"Sensor", a:"حساس (جهاز استشعار)" },
+  { u:3, w:"Waste", a:"هدر / إهدار" },
+  /* ---------- Unit 4 (66 words) ---------- */
+  { u:4, w:"Lightning", a:"برق" },
+  { u:4, w:"Thunder", a:"رعد" },
+  { u:4, w:"Shock", a:"صدمة" },
+  { u:4, w:"Precipitation", a:"هطول أمطار" },
+  { u:4, w:"High", a:"مرتفع" },
+  { u:4, w:"Low", a:"منخفض" },
+  { u:4, w:"Maximum", a:"أقصى" },
+  { u:4, w:"Minimum", a:"أدنى / الحد الأدنى" },
+  { u:4, w:"Increase", a:"يزيد" },
+  { u:4, w:"Decrease", a:"يتناقص" },
+  { u:4, w:"Drop", a:"ينخفض" },
+  { u:4, w:"Fall", a:"يقل" },
+  { u:4, w:"Rise", a:"يرتفع" },
+  { u:4, w:"Rotate", a:"يدور" },
+  { u:4, w:"Atmosphere", a:"الغلاف الجوي" },
+  { u:4, w:"Crystal", a:"كريستال / بلورة" },
+  { u:4, w:"Common", a:"شائع" },
+  { u:4, w:"Form", a:"يتكون" },
+  { u:4, w:"Current", a:"تيار (ماء أو هواء)" },
+  { u:4, w:"Gyre", a:"دوامة محيطية" },
+  { u:4, w:"The equator", a:"خط الاستواء" },
+  { u:4, w:"Clockwise", a:"في اتجاه عقارب الساعة" },
+  { u:4, w:"Last", a:"يستمر" },
+  { u:4, w:"Cover", a:"يغطي" },
+  { u:4, w:"Decide", a:"يقرر" },
+  { u:4, w:"Dangerous", a:"خطير" },
+  { u:4, w:"Careful", a:"حذر / منتبه" },
+  { u:4, w:"Almost", a:"تقريبًا" },
+  { u:4, w:"Huge", a:"ضخم جدًا" },
+  { u:4, w:"Reach", a:"يصل لـ" },
+  { u:4, w:"Heat", a:"حرارة" },
+  { u:4, w:"Prefer", a:"يفضّل" },
+  { u:4, w:"Cool", a:"بارد بشكل لطيف" },
+  { u:4, w:"Angry", a:"غاضب" },
+  { u:4, w:"Humid", a:"رطب" },
+  { u:4, w:"Dry", a:"جاف" },
+  { u:4, w:"Upset", a:"منزعج / زعلان" },
+  { u:4, w:"Energy", a:"طاقة / نشاط" },
+  { u:4, w:"Behave", a:"يتصرّف" },
+  { u:4, w:"Sweat", a:"يعرق" },
+  { u:4, w:"Become", a:"يصبح / يتحوّل" },
+  { u:4, w:"Unusual", a:"غير عادي / نادر" },
+  { u:4, w:"Discover", a:"يكتشف" },
+  { u:4, w:"Disappear", a:"يختفي" },
+  { u:4, w:"Believe", a:"يعتقد / يؤمن" },
+  { u:4, w:"Carefully", a:"بحرص وعناية" },
+  { u:4, w:"Wildlife", a:"الحياة البرية" },
+  { u:4, w:"Species", a:"أنواع (نباتات أو حيوانات)" },
+  { u:4, w:"Burn", a:"يحرق" },
+  { u:4, w:"Fossil fuels", a:"الوقود الأحفوري" },
+  { u:4, w:"Factory", a:"مصنع" },
+  { u:4, w:"Gas(es)", a:"غاز / غازات" },
+  { u:4, w:"Smoke", a:"دخان" },
+  { u:4, w:"Trap", a:"يحبس" },
+  { u:4, w:"Melt", a:"يذوب" },
+  { u:4, w:"Heatwave", a:"موجة حر" },
+  { u:4, w:"Shortage", a:"نقص" },
+  { u:4, w:"Wildfire", a:"حريق بري خارج السيطرة" },
+  { u:4, w:"Cause global warming", a:"يسبّب الاحتباس الحراري" },
+  { u:4, w:"Cause forest fires", a:"يسبّب حرائق الغابات" },
+  { u:4, w:"Cut down trees", a:"يقطع الأشجار" },
+  { u:4, w:"Do research", a:"يعمل بحث" },
+  { u:4, w:"Prevent forest fires", a:"يمنع حرائق الغابات" },
+  { u:4, w:"Prevent global warming", a:"يمنع الاحتباس الحراري" },
+  { u:4, w:"Save trees", a:"ينقذ الأشجار" },
+  { u:4, w:"Save wildlife", a:"يحمي الحياة البرية" },
+  /* ---------- Unit 6 (68 words) ---------- */
+  { u:6, w:"Hobby", a:"هواية" },
+  { u:6, w:"Occupation", a:"مهنة" },
+  { u:6, w:"Advice", a:"نصيحة" },
+  { u:6, w:"Apply", a:"يتقدّم لوظيفة" },
+  { u:6, w:"Employ", a:"يوظّف" },
+  { u:6, w:"Employee", a:"موظف" },
+  { u:6, w:"Colleague", a:"زميل شغل" },
+  { u:6, w:"Manager", a:"مدير" },
+  { u:6, w:"Partner", a:"شريك" },
+  { u:6, w:"Set up", a:"يؤسّس" },
+  { u:6, w:"Goal", a:"هدف" },
+  { u:6, w:"Office", a:"مكتب" },
+  { u:6, w:"Department", a:"قسم في الشركة" },
+  { u:6, w:"Section", a:"قسم / جزء" },
+  { u:6, w:"Run", a:"يدير" },
+  { u:6, w:"Organize", a:"ينظّم" },
+  { u:6, w:"Neat", a:"مرتّب" },
+  { u:6, w:"Hire", a:"يوظّف" },
+  { u:6, w:"Strength", a:"نقطة قوة" },
+  { u:6, w:"Weakness", a:"نقطة ضعف" },
+  { u:6, w:"Project", a:"مشروع" },
+  { u:6, w:"Introduce", a:"يطرح لأول مرة" },
+  { u:6, w:"Product", a:"منتج" },
+  { u:6, w:"Software", a:"برنامج حاسوبي" },
+  { u:6, w:"Advertise", a:"يعلن عن" },
+  { u:6, w:"Customer", a:"عميل / زبون" },
+  { u:6, w:"Result", a:"نتيجة" },
+  { u:6, w:"Artificial intelligence", a:"الذكاء الاصطناعي" },
+  { u:6, w:"Application", a:"تطبيق" },
+  { u:6, w:"Investment", a:"استثمار" },
+  { u:6, w:"Version", a:"إصدار / نسخة" },
+  { u:6, w:"Subscription", a:"اشتراك" },
+  { u:6, w:"Business plan", a:"خطة عمل" },
+  { u:6, w:"Business opportunity", a:"فرصة عمل" },
+  { u:6, w:"Business contact", a:"علاقات عمل" },
+  { u:6, w:"Business partner", a:"شريك عمل" },
+  { u:6, w:"Set up a business", a:"يؤسّس مشروع" },
+  { u:6, w:"Run a business", a:"يدير مشروع" },
+  { u:6, w:"Expand a business", a:"يوسّع مشروع" },
+  { u:6, w:"Develop", a:"يتطوّر / ينمو" },
+  { u:6, w:"Education", a:"التعليم" },
+  { u:6, w:"Exist", a:"يوجد" },
+  { u:6, w:"Industry", a:"صناعة / قطاع شغل" },
+  { u:6, w:"Re-training", a:"إعادة التدريب" },
+  { u:6, w:"Skill", a:"مهارة" },
+  { u:6, w:"Earn", a:"يكسب" },
+  { u:6, w:"Profit", a:"ربح" },
+  { u:6, w:"Throw away", a:"يرمي / يتخلّص من" },
+  { u:6, w:"Mend", a:"يصلح" },
+  { u:6, w:"Materials", a:"مواد / خامات" },
+  { u:6, w:"Reuse", a:"يعيد الاستخدام" },
+  { u:6, w:"Recycle", a:"يعيد التدوير" },
+  { u:6, w:"Waste", a:"نفايات / هدر" },
+  { u:6, w:"Spend time", a:"يقضي وقت" },
+  { u:6, w:"Waste time", a:"يضيّع وقت" },
+  { u:6, w:"Break", a:"استراحة" },
+  { u:6, w:"Stress", a:"ضغط وتوتر" },
+  { u:6, w:"Careless", a:"مهمل" },
+  { u:6, w:"Messy", a:"مبعثر / مش مرتّب" },
+  { u:6, w:"Find out", a:"يعرف / يكتشف" },
+  { u:6, w:"Get by", a:"يتدبّر أموره" },
+  { u:6, w:"Look at", a:"ينظر إلى" },
+  { u:6, w:"Run out", a:"ينفد" },
+  { u:6, w:"Take over", a:"يستلم مكان حد" },
+  { u:6, w:"Write down", a:"يكتب ويسجّل" },
+  { u:6, w:"Turn off", a:"يطفئ" },
+  { u:6, w:"Bring in", a:"يجيب (فلوس أو زبائن)" },
+  { u:6, w:"Watch out", a:"ياخد باله" },
+  /* ---------- Unit 7 (73 words) ---------- */
+  { u:7, w:"Bored", a:"زهقان / ملّان" },
+  { u:7, w:"Boring", a:"ممل" },
+  { u:7, w:"Excited", a:"متحمّس" },
+  { u:7, w:"Exciting", a:"مثير / حماسي" },
+  { u:7, w:"Fascinated", a:"مفتون / مندهش بإعجاب" },
+  { u:7, w:"Fascinating", a:"ساحر / شديد الإثارة للاهتمام" },
+  { u:7, w:"Frustrated", a:"محبط / منزعج" },
+  { u:7, w:"Frustrating", a:"مُحبِط / مزعج" },
+  { u:7, w:"Interested", a:"مهتم" },
+  { u:7, w:"Interesting", a:"مثير للاهتمام" },
+  { u:7, w:"Relaxed", a:"مرتاح / مسترخي" },
+  { u:7, w:"Relaxing", a:"مريح / يبعث على الاسترخاء" },
+  { u:7, w:"Surprised", a:"متفاجئ" },
+  { u:7, w:"Surprising", a:"مفاجئ" },
+  { u:7, w:"Tired", a:"تعبان / مرهق" },
+  { u:7, w:"Tiring", a:"متعب / مرهق" },
+  { u:7, w:"Worried", a:"قلقان" },
+  { u:7, w:"Worrying", a:"مقلق" },
+  { u:7, w:"Amazing", a:"مذهل / رائع" },
+  { u:7, w:"Trash", a:"زبالة" },
+  { u:7, w:"Flip-flop", a:"شبشب إصبع" },
+  { u:7, w:"Ornament", a:"قطعة زينة" },
+  { u:7, w:"Shovel", a:"مجرفة" },
+  { u:7, w:"Blind", a:"أعمى / كفيف" },
+  { u:7, w:"Brave", a:"شجاع" },
+  { u:7, w:"Calm", a:"هادئ" },
+  { u:7, w:"Clever", a:"ذكي / فطِن" },
+  { u:7, w:"Confident", a:"واثق من نفسه" },
+  { u:7, w:"Friendly", a:"ودود" },
+  { u:7, w:"Incredible", a:"لا يُصدَّق / مذهل" },
+  { u:7, w:"Intelligent", a:"ذكي (عقليًا)" },
+  { u:7, w:"Kind", a:"طيب / لطيف" },
+  { u:7, w:"Lazy", a:"كسول" },
+  { u:7, w:"Patient", a:"صبور" },
+  { u:7, w:"Reliable", a:"يُعتمد عليه" },
+  { u:7, w:"Sensible", a:"عاقل / حكيم" },
+  { u:7, w:"Shy", a:"خجول" },
+  { u:7, w:"Stupid", a:"غبي" },
+  { u:7, w:"Talented", a:"موهوب" },
+  { u:7, w:"Remarkable", a:"ملحوظ / استثنائي" },
+  { u:7, w:"Complicated", a:"معقّد" },
+  { u:7, w:"Difficult", a:"صعب" },
+  { u:7, w:"Simple", a:"بسيط / سهل" },
+  { u:7, w:"Isolated", a:"معزول / بعيد جدًا" },
+  { u:7, w:"Pure", a:"نقي / صافي" },
+  { u:7, w:"Prospector", a:"منقّب (عن الذهب أو البترول)" },
+  { u:7, w:"Achievement", a:"إنجاز" },
+  { u:7, w:"Design (n)", a:"تصميم" },
+  { u:7, w:"Entrepreneur", a:"رائد أعمال" },
+  { u:7, w:"Invention", a:"اختراع" },
+  { u:7, w:"Point (n)", a:"نقطة / فكرة" },
+  { u:7, w:"Purpose", a:"هدف / غرض" },
+  { u:7, w:"Reach", a:"يصل إلى / يحقق" },
+  { u:7, w:"Retire", a:"يتقاعد" },
+  { u:7, w:"Situation", a:"موقف / وضع" },
+  { u:7, w:"Success", a:"نجاح" },
+  { u:7, w:"Use (n)", a:"استخدام / فائدة" },
+  { u:7, w:"Dream (n)", a:"حلم" },
+  { u:7, w:"Inspire", a:"يُلهم" },
+  { u:7, w:"Look after", a:"يعتني بـ" },
+  { u:7, w:"Operation", a:"عملية جراحية" },
+  { u:7, w:"Protest", a:"يحتج / يتظاهر" },
+  { u:7, w:"Respect", a:"يحترم" },
+  { u:7, w:"Strike", a:"يضرب عن العمل" },
+  { u:7, w:"Talent", a:"موهبة" },
+  { u:7, w:"Tournament", a:"بطولة" },
+  { u:7, w:"Train (v)", a:"يتدرب / يدرّب" },
+  { u:7, w:"Cancer", a:"السرطان (مرض خطير)" },
+  { u:7, w:"Admire", a:"يُعجَب بـ / يُقدّر" },
+  { u:7, w:"Role model", a:"قدوة" },
+  { u:7, w:"Wash up", a:"يُقذف إلى الشاطئ مع الموج" },
+  { u:7, w:"$100 worth of something", a:"بقيمة 100 دولار من شيء" },
+  { u:7, w:"Dream job", a:"وظيفة الأحلام" }
+];
+
+const GRAMMAR = [
+  /* ---------- Unit 1 (79 questions) ---------- */
+  { u:1, q:"There ___ a park in my town.", o:["not", "isn’t", "aren’t"], c:1 },
+  { u:1, q:"There ___ many traffic jams in my town.", o:["aren’t", "doesn’t", "isn’t"], c:0 },
+  { u:1, q:"Beirut is an interesting ___.", o:["interestingly", "cities are", "city"], c:2 },
+  { u:1, q:"Which sentence is correct?", o:["We have much of friends here.", "We have a little friends here.", "We have a lot of friends here."], c:2 },
+  { u:1, q:"They ___ the bridge in 1345.", o:["built", "builded", "build"], c:0 },
+  { u:1, q:"Use ___ to separate three or more items in a list.", o:["capital letters", "commas", "full stops"], c:1 },
+  { u:1, q:"Which of these is a countable noun?", o:["traffic", "food", "building"], c:2 },
+  { u:1, q:"Which of these is an uncountable noun?", o:["park", "building", "information"], c:2 },
+  { u:1, q:"Which sentence is correct?", o:["I live in a town quiet.", "I live in a quiet town.", "I live in a quiets town."], c:1 },
+  { u:1, q:"Which quantifier is used with uncountable nouns?", o:["a little", "many", "a few"], c:0 },
+  { u:1, q:"Abdullah lives in a big, crowded ___.", o:["cities", "citys", "city"], c:2 },
+  { u:1, q:"The past simple of “shop” is ___.", o:["shopd", "shopped", "shoped"], c:1 },
+  { u:1, q:"Rewrite: “Many people are not here.” → ___ many people here.", o:["There aren’t", "There isn’t", "There not"], c:0 },
+  { u:1, q:"There are many ___ restaurants in my city.", o:["excellently", "excellents", "excellent"], c:2 },
+  { u:1, q:"___ they build a new bridge last year?", o:["Do", "Were", "Did"], c:2 },
+  { u:1, q:"___ the trip interesting?", o:["Was", "Were", "Did"], c:0 },
+  { u:1, q:"I live in ___ apartment near the park.", o:["a", "the", "an"], c:2 },
+  { u:1, q:"Which sentence is correct?", o:["Are the houses here very expensive.", "The houses here very expensive.", "The houses here are very expensive."], c:2 },
+  { u:1, q:"He ___ much of Seoul.", o:["didn’t see", "not saw", "didn’t saw"], c:0 },
+  { u:1, q:"The past simple of “see” is ___.", o:["saw", "seed", "seen"], c:0 },
+  { u:1, q:"___ is an uncountable noun.", o:["House", "Water", "Bus"], c:1 },
+  { u:1, q:"There is ___ pollution in the river. It’s only a small amount.", o:["a few", "a little", "many"], c:1 },
+  { u:1, q:"He is ___ engineer.", o:["an", "X", "a"], c:0 },
+  { u:1, q:"They brought ___ bicycles to the mountains.", o:["a", "an", "X"], c:2 },
+  { u:1, q:"Which word needs a capital letter?", o:["Saturday", "holiday", "weekend"], c:0 },
+  { u:1, q:"There are ___ restaurants in my town. It only has a few.", o:["much", "a little", "a few"], c:2 },
+  { u:1, q:"There ___ an excellent museum in the city.", o:["be", "is", "are"], c:1 },
+  { u:1, q:"Which sentence is correct?", o:["I need an information.", "I need some information.", "I need some informations."], c:1 },
+  { u:1, q:"They ___ in Dubai for a long time.", o:["didn’t live", "didn’t lived", "don’t live"], c:0 },
+  { u:1, q:"Which word is a noun?", o:["expensive", "historic", "homestay"], c:2 },
+  { u:1, q:"Which sentence is correct?", o:["I don’t have many time.", "I don’t have a few time.", "I don’t have much time."], c:2 },
+  { u:1, q:"A simple sentence must have a ___ and a verb.", o:["question", "subject", "comma"], c:1 },
+  { u:1, q:"___ a small beach with white sand.", o:["There are", "There be", "There is"], c:2 },
+  { u:1, q:"Which quantifier is used with countable nouns?", o:["a few", "much", "a little"], c:0 },
+  { u:1, q:"Which sentence is missing a subject?", o:["Studies business at university.", "My brother studies business.", "Hana studies business."], c:0 },
+  { u:1, q:"There ___ a lot of apartments in the centre.", o:["is", "are", "be"], c:1 },
+  { u:1, q:"A sentence begins with a capital letter and ends with a ___.", o:["comma", "full stop", "capital letter"], c:1 },
+  { u:1, q:"We saw ___ people at the park. There were only three.", o:["a few", "much", "a little"], c:0 },
+  { u:1, q:"Which word needs a capital letter?", o:["month", "summer", "July"], c:2 },
+  { u:1, q:"We use the zero article with plural countable nouns and ___ nouns.", o:["uncountable", "singular", "proper only"], c:0 },
+  { u:1, q:"Yesterday I ___ to the museum.", o:["go", "went", "goed"], c:1 },
+  { u:1, q:"Which word needs a capital letter?", o:["Istanbul", "city", "beach"], c:0 },
+  { u:1, q:"Which sentence is correct?", o:["They are interestings cities.", "They are cities interesting.", "They are interesting cities."], c:2 },
+  { u:1, q:"My town doesn’t have ___ tall buildings.", o:["much", "many", "a little"], c:1 },
+  { u:1, q:"We always write “___” with a capital letter.", o:["me", "I", "my"], c:1 },
+  { u:1, q:"We visited some ___ places last year.", o:["differently", "differents", "different"], c:2 },
+  { u:1, q:"___ people live in big cities.", o:["Many", "Much", "A little"], c:0 },
+  { u:1, q:"We ___ a trip to Kenya last year.", o:["planned", "planed", "plan"], c:0 },
+  { u:1, q:"Tokyo has ___ of cafés and restaurants.", o:["a little", "much", "lots"], c:2 },
+  { u:1, q:"Which sentence is correct?", o:["There aren’t a beach here.", "There isn’t a beach here.", "There not is a beach here."], c:1 },
+  { u:1, q:"The contraction of “there is” is ___.", o:["there’s", "there’re", "theres"], c:0 },
+  { u:1, q:"___ the houses ancient?", o:["Was", "Did", "Were"], c:2 },
+  { u:1, q:"Did you visit Cairo? – Yes, I ___.", o:["was", "did", "do"], c:1 },
+  { u:1, q:"Marco ___ in Mexico City last week.", o:["didn’t", "weren’t", "wasn’t"], c:2 },
+  { u:1, q:"My city doesn’t have ___ traffic.", o:["much", "a few", "many"], c:0 },
+  { u:1, q:"Rewrite correctly: “A lake is in my town.” → ___ a lake in my town.", o:["Is", "There are", "There is"], c:2 },
+  { u:1, q:"Did they build a bridge? – No, they ___.", o:["weren’t", "didn’t", "don’t"], c:1 },
+  { u:1, q:"The past simple of “put” is ___.", o:["put", "putted", "puts"], c:0 },
+  { u:1, q:"We can say “two ___”.", o:["informations", "waters", "houses"], c:2 },
+  { u:1, q:"I took ___ umbrella with me.", o:["X", "an", "a"], c:1 },
+  { u:1, q:"There ___ many jobs in the village.", o:["isn’t", "aren’t", "don’t"], c:1 },
+  { u:1, q:"___ you live in Dubai for a long time?", o:["Were", "Was", "Did"], c:2 },
+  { u:1, q:"What time ___ the rain stop yesterday?", o:["does", "did", "was"], c:1 },
+  { u:1, q:"Which sentence is complete?", o:["My friend lives in a big city.", "My friend in a big city.", "Lives in a big city."], c:0 },
+  { u:1, q:"We use the structure adjective + ___.", o:["adverb", "noun", "verb"], c:1 },
+  { u:1, q:"Which sentence is correct?", o:["There are two parks here.", "There is two parks here.", "There are a park here."], c:0 },
+  { u:1, q:"She ___ in Dubai for 20 years.", o:["lives", "lived", "live"], c:1 },
+  { u:1, q:"I ___ my sister last week.", o:["didn’t call", "not call", "didn’t called"], c:0 },
+  { u:1, q:"She has ___ café in the city centre.", o:["an", "a", "X"], c:1 },
+  { u:1, q:"___ many local cafés.", o:["There is", "They are", "There are"], c:2 },
+  { u:1, q:"Which word is an adjective?", o:["teacher", "crowded", "bus"], c:1 },
+  { u:1, q:"The city is ___ in the summer.", o:["beautifully", "beauty", "beautiful"], c:2 },
+  { u:1, q:"Which sentence is written correctly?", o:["I live in Cairo.", "I live in cairo.", "i live in cairo."], c:0 },
+  { u:1, q:"In “The city of London is big”, the subject is ___.", o:["is big", "London is", "the city of London"], c:2 },
+  { u:1, q:"The contraction of “there are not” is ___.", o:["there isn’t", "there aren’t", "there not"], c:1 },
+  { u:1, q:"The past simple of “agree” is ___.", o:["agreeded", "agrees", "agreed"], c:2 },
+  { u:1, q:"Tokyo is an exciting, modern ___ in the east of Japan.", o:["city", "cities", "are"], c:0 },
+  { u:1, q:"Which sentence is missing a verb?", o:["The village very quiet.", "The quiet village is nice.", "The village is very quiet."], c:0 },
+  { u:1, q:"Uncountable nouns only have a ___ form.", o:["plural", "singular", "countable"], c:1 },
+  /* ---------- Unit 2 (87 questions) ---------- */
+  { u:2, q:"I ___ university in Cairo.", o:["take", "make", "go to"], c:2 },
+  { u:2, q:"You could ___ at this online.", o:["looking", "look", "to look"], c:1 },
+  { u:2, q:"“That’s a great idea!” is a polite way to ___ to a suggestion.", o:["say no", "say yes", "ask"], c:1 },
+  { u:2, q:"He ___ eat breakfast at home.", o:["does usually", "isn’t usually", "doesn’t usually"], c:2 },
+  { u:2, q:"She ___ to her brother at the moment.", o:["speaks", "is speaking", "speaking"], c:1 },
+  { u:2, q:"Are they studying? – No, they ___.", o:["isn’t", "aren’t", "don’t"], c:1 },
+  { u:2, q:"Which phrase can begin a concluding sentence?", o:["First,", "For example,", "To summarize,"], c:2 },
+  { u:2, q:"Is she working? – Yes, she ___.", o:["does", "working", "is"], c:2 },
+  { u:2, q:"___ you like festivals?", o:["Do", "Are", "Does"], c:0 },
+  { u:2, q:"We use “on” with a specific date or ___.", o:["month", "day", "year"], c:1 },
+  { u:2, q:"___ not try this activity?", o:["How", "Why", "What"], c:1 },
+  { u:2, q:"Visitors should ___ the cake shop.", o:["try", "to try", "trying"], c:0 },
+  { u:2, q:"Which is a time expression for the present continuous?", o:["usually", "every week", "at the moment"], c:2 },
+  { u:2, q:"Which sentence is correct?", o:["My mum often is at work.", "My mum is often at work.", "My mum often at work is."], c:1 },
+  { u:2, q:"The ___ sentence says what the paragraph is about.", o:["supporting", "topic", "concluding"], c:1 },
+  { u:2, q:"Which is the best concluding sentence for a paragraph about Holi?", o:["People throw coloured powder.", "Holi lasts for two days.", "In conclusion, Holi is a fun festival."], c:2 },
+  { u:2, q:"We went to a café ___ lunchtime.", o:["in", "on", "at"], c:2 },
+  { u:2, q:"Which sentence is correct?", o:["He isn’t working today.", "He doesn’t working today.", "He not working today."], c:0 },
+  { u:2, q:"Which sentence is punctuated correctly?", o:["In the evening. We eat out,", "In the evening we, eat out.", "In the evening, we eat out."], c:2 },
+  { u:2, q:"What ___ you doing?", o:["do", "are", "does"], c:1 },
+  { u:2, q:"Which sentence is correct?", o:["I’m not cooking now.", "I don’t cooking now.", "I not cooking now."], c:0 },
+  { u:2, q:"Which adverb of frequency means 100% of the time?", o:["sometimes", "always", "often"], c:1 },
+  { u:2, q:"The event was ___ December.", o:["on", "at", "in"], c:2 },
+  { u:2, q:"Which sentence is correct?", o:["I always celebrate with my family.", "I always celebrating with my family.", "I celebrate always with my family."], c:0 },
+  { u:2, q:"___ she old?", o:["Are", "Does", "Is"], c:2 },
+  { u:2, q:"In Mexico, children ___ have piñatas at their parties.", o:["have often", "often", "are often"], c:1 },
+  { u:2, q:"Are they late? – Yes, they ___.", o:["do", "they’re", "are"], c:2 },
+  { u:2, q:"Is it the right place? – Yes, it ___.", o:["is", "does", "it’s"], c:0 },
+  { u:2, q:"Which phrase can begin a concluding sentence?", o:["Next,", "In conclusion,", "Also,"], c:1 },
+  { u:2, q:"___ sentences give details and examples.", o:["Concluding", "Supporting", "Topic"], c:1 },
+  { u:2, q:"Which is the correct order from 0% to 100%?", o:["always, often, sometimes, never", "never, often, always, sometimes", "never, sometimes, often, always"], c:2 },
+  { u:2, q:"“I’m not sure that’s a good idea.” is a polite way to ___.", o:["say no", "say yes", "make a suggestion"], c:0 },
+  { u:2, q:"I ___ for you outside at the moment.", o:["wait", "am waiting", "waits"], c:1 },
+  { u:2, q:"Does she take cash? – No, she ___.", o:["doesn’t", "don’t", "isn’t"], c:0 },
+  { u:2, q:"Look at the question: “Are you ever bored?” The main verb is ___.", o:["bored", "ever", "are"], c:2 },
+  { u:2, q:"A prepositional phrase can come after the object or at the ___ of the sentence.", o:["beginning", "verb", "middle only"], c:0 },
+  { u:2, q:"We use “go to” with a festival, a concert and ___.", o:["a photo", "a nice time", "a talk"], c:2 },
+  { u:2, q:"Which sentence has a subject, verb and object?", o:["The children wear hats.", "The children are happy.", "The children in the park."], c:0 },
+  { u:2, q:"___ you in the right place?", o:["Does", "Are", "Do"], c:1 },
+  { u:2, q:"After a suggestion we use “How about” + verb + ___.", o:["infinitive", "-ing", "-ed"], c:1 },
+  { u:2, q:"Do you like festivals? – Yes, I ___.", o:["do", "am", "like"], c:0 },
+  { u:2, q:"The object usually comes ___ the verb.", o:["after", "before", "instead of"], c:0 },
+  { u:2, q:"___ she like festivals?", o:["Is", "Do", "Does"], c:2 },
+  { u:2, q:"In “The festival is traditional”, “traditional” is an ___.", o:["object", "adjective", "verb"], c:1 },
+  { u:2, q:"Why not ___ it yourself?", o:["trying", "to try", "try"], c:2 },
+  { u:2, q:"The topic sentence is usually the ___ sentence in a paragraph.", o:["first", "last", "second"], c:0 },
+  { u:2, q:"___ they studying at the library?", o:["Is", "Are", "Do"], c:1 },
+  { u:2, q:"Which sentence is correct?", o:["We always don’t eat together.", "We don’t eat always together.", "We don’t always eat together."], c:2 },
+  { u:2, q:"Supporting sentences are in the ___ of the paragraph.", o:["end", "title", "middle"], c:2 },
+  { u:2, q:"They ___ lunch now.", o:["eat", "are eating", "is eating"], c:1 },
+  { u:2, q:"Can you ___ a photo of my sister and me?", o:["take", "go to", "have"], c:0 },
+  { u:2, q:"After “Why not” we use the infinitive ___ to.", o:["after", "with", "without"], c:2 },
+  { u:2, q:"In “My family eat at home”, “at home” is a ___.", o:["noun phrase", "prepositional phrase", "adjective"], c:1 },
+  { u:2, q:"Which sentence is correct?", o:["On Friday, we will eat out.", "On Friday, will we eat out.", "On Friday we, will eat out."], c:0 },
+  { u:2, q:"A paragraph about a city: “I live in Taipei. It is noisy. ___”", o:["It’s a great place to live.", "Janadriyah is a cultural festival.", "People watch camel racing."], c:0 },
+  { u:2, q:"Am I going the right way? – Yes, you ___.", o:["do", "am", "are"], c:2 },
+  { u:2, q:"We don’t ___ eat our meals together.", o:["always are", "always", "are always"], c:1 },
+  { u:2, q:"We have a big family meal ___ Friday.", o:["at", "in", "on"], c:2 },
+  { u:2, q:"They ___ play games at the party.", o:["do sometimes", "sometimes are", "sometimes"], c:2 },
+  { u:2, q:"Did you ___ a nice time at the party?", o:["have", "take", "go to"], c:0 },
+  { u:2, q:"What ___ visiting the art exhibition?", o:["if", "for", "about"], c:2 },
+  { u:2, q:"Which adverb of frequency means 0% of the time?", o:["sometimes", "usually", "never"], c:2 },
+  { u:2, q:"What ___ he look like?", o:["is", "does", "do"], c:1 },
+  { u:2, q:"What time will you leave to ___ the celebration?", o:["go to", "make", "take"], c:0 },
+  { u:2, q:"___ I going the right way?", o:["Do", "Am", "Are"], c:1 },
+  { u:2, q:"The celebration is ___ 1 June.", o:["in", "on", "at"], c:1 },
+  { u:2, q:"He ___ a meal right now.", o:["cooking", "cooks", "is cooking"], c:2 },
+  { u:2, q:"Which is the best topic sentence?", o:["It is very fun.", "India celebrates Holi.", "In conclusion, I like it."], c:1 },
+  { u:2, q:"How about ___ with the cake shop?", o:["starting", "start", "to start"], c:0 },
+  { u:2, q:"We use “in” with a month, a year and a ___.", o:["season", "day", "date"], c:0 },
+  { u:2, q:"Use the present continuous with ___.", o:["yesterday", "right now", "every day"], c:1 },
+  { u:2, q:"I hope you ___ a nice time on your holiday.", o:["take", "have", "go to"], c:1 },
+  { u:2, q:"The ___ sentence ends the paragraph.", o:["topic", "supporting", "concluding"], c:2 },
+  { u:2, q:"Is he old? – No, he ___.", o:["doesn’t", "don’t", "isn’t"], c:2 },
+  { u:2, q:"We use “at” with a specific ___.", o:["time", "date", "month"], c:0 },
+  { u:2, q:"___ about driving to the festival?", o:["How", "Why", "Let"], c:0 },
+  { u:2, q:"___ she working right now?", o:["Are", "Is", "Does"], c:1 },
+  { u:2, q:"A paragraph is a group of sentences about the same ___.", o:["topic", "time", "word"], c:0 },
+  { u:2, q:"Will you ___ care of my plants?", o:["have", "take", "go to"], c:1 },
+  { u:2, q:"In “We exchange gifts”, the object is ___.", o:["gifts", "we", "exchange"], c:0 },
+  { u:2, q:"Use the present simple for ___.", o:["actions at the moment", "routines", "now"], c:1 },
+  { u:2, q:"She ___ late for school.", o:["never is", "is never", "does never"], c:1 },
+  { u:2, q:"Which sentence is correct?", o:["Children often have parties at school.", "Children often at school have parties.", "Children often have at school parties."], c:0 },
+  { u:2, q:"Look at “Do people try one thing?” The main verb is ___.", o:["people", "try", "do"], c:1 },
+  { u:2, q:"I’m ___ busy at the weekend.", o:["usually am", "am usually", "usually"], c:2 },
+  { u:2, q:"In “I celebrate in the evening”, “in the evening” is a ___.", o:["noun", "verb", "prepositional phrase"], c:2 },
+  { u:2, q:"We ___ go to the beach on holiday.", o:["always", "do always", "are always"], c:0 },
+  /* ---------- Unit 3 (40 questions) ---------- */
+  { u:3, q:"Choose the correct sentence:", o:["Too she has a smartphone.", "She has too a smartphone.", "She has a smartphone, too."], c:2 },
+  { u:3, q:"A: ___ you swim? B: Yes, I can.", o:["Do", "Can", "Are"], c:1 },
+  { u:3, q:"___ the internet wastes our time.", o:["It seems to me, that", "It seems to me that", "In my view that"], c:1 },
+  { u:3, q:"These days, I ___ eat spicy food at all.", o:["couldn't", "wasn't able to", "can't"], c:2 },
+  { u:3, q:"I don't like video games, ___ my brother loves them.", o:["but", "also", "then"], c:0 },
+  { u:3, q:"A: Was she able to finish? B: No, ___.", o:["she wasn't", "she can't", "she isn't"], c:0 },
+  { u:3, q:"Choose the correct sentence:", o:["He doesn't can swim.", "He can't swims.", "He can't swim."], c:2 },
+  { u:3, q:"___ you able to swim?", o:["Do", "Can", "Are"], c:2 },
+  { u:3, q:"After hours of trying, he ___ fix the car.", o:["was able to", "will able to", "can"], c:0 },
+  { u:3, q:"They ___ finish on time.", o:["won't be able to", "won't able to", "don't be able to"], c:0 },
+  { u:3, q:"The phone is cheap. ___, it is not very good.", o:["Because", "However", "Although"], c:1 },
+  { u:3, q:"___ online shopping is easy.", o:["In my view that", "I believe that", "I believe, that"], c:1 },
+  { u:3, q:"I often use social media. ___, it can be dangerous.", o:["Although", "Because", "However"], c:2 },
+  { u:3, q:"___ you able to swim when you were three?", o:["Were", "Are", "Did"], c:0 },
+  { u:3, q:"A: Can you swim? B: Yes, I ___.", o:["am", "do", "can"], c:2 },
+  { u:3, q:"___ he help with cooking as a child?", o:["Could", "Can", "Is"], c:0 },
+  { u:3, q:"Does she have a smartphone, ___?", o:["too", "and", "very"], c:0 },
+  { u:3, q:"___ he be able to swim next year?", o:["Does", "Will", "Is"], c:1 },
+  { u:3, q:"Today, robots ___ help people in their daily lives.", o:["can", "were able to", "able to"], c:0 },
+  { u:3, q:"A: Could he help with cooking? B: Yes, he ___.", o:["could", "does", "can"], c:0 },
+  { u:3, q:"Online shopping is easy. ___ it isn't always safe.", o:["So", "However,", "Because"], c:1 },
+  { u:3, q:"Which phrase needs a comma after it?", o:["I believe that", "I think that", "In my view"], c:2 },
+  { u:3, q:"She ___ swim when she was little.", o:["isn't able to", "can't", "wasn't able to"], c:2 },
+  { u:3, q:"A: Are you able to help? B: No, ___.", o:["I wasn't", "I'm not", "I didn't"], c:1 },
+  { u:3, q:"Choose the correct sentence:", o:["I'm busy. However I'll go.", "I'm busy, however, I'll go.", "I'm busy. However, I'll go."], c:2 },
+  { u:3, q:"Which verb can be followed by either form?", o:["Want", "Hate", "Finish"], c:1 },
+  { u:3, q:"Choose the correct sentence:", o:["I like tea, and, I like coffee.", "I like tea and, I like coffee.", "I like tea, and I like coffee."], c:2 },
+  { u:3, q:"She isn't tired, ___ she isn't hungry.", o:["then", "and", "however"], c:1 },
+  { u:3, q:"Choose the correct sentence:", o:["Can you swim?", "Can you to swim?", "Do you can swim?"], c:0 },
+  { u:3, q:"However is followed by a ___.", o:["comma", "full stop", "question mark"], c:0 },
+  { u:3, q:"Does he also ___ a laptop?", o:["having", "have", "has"], c:1 },
+  { u:3, q:"I read the news online. I check social media, ___.", o:["and", "too", "very"], c:1 },
+  { u:3, q:"A: Will you be able to come? B: Yes, I ___.", o:["do", "did", "will"], c:2 },
+  { u:3, q:"Choose the correct sentence:", o:["She cans swim.", "She can swim.", "She can to swim."], c:1 },
+  { u:3, q:"I like tea, ___ I like coffee.", o:["also", "then", "and"], c:2 },
+  { u:3, q:"Tomorrow she ___ help us.", o:["will able to", "will be able to", "can to"], c:1 },
+  { u:3, q:"Yesterday he ___ open the door because he lost his key.", o:["isn't able to", "can't", "couldn't"], c:2 },
+  { u:3, q:"Which verb can be followed by either form?", o:["Enjoy", "Like", "Decide"], c:1 },
+  { u:3, q:"He studies online. He ___ plays video games.", o:["also", "and", "very"], c:0 },
+  { u:3, q:"Choose the correct sentence:", o:["She is tired but, she is happy.", "She is tired, but, she is happy.", "She is tired, but she is happy."], c:2 },
+  /* ---------- Unit 4 (48 questions) ---------- */
+  { u:4, q:"Choose the correct sentence:", o:["Will you to help me?", "Will you help me?", "Do you will help me?"], c:1 },
+  { u:4, q:"What do you plan ___ this weekend?", o:["to do", "doing", "do"], c:0 },
+  { u:4, q:"It ___ colder today than yesterday.", o:["doesn't", "don't", "isn't"], c:2 },
+  { u:4, q:"It ___ rain tomorrow.", o:["does probably", "will probably", "probably"], c:1 },
+  { u:4, q:"What ___ she going to do?", o:["will", "does", "is"], c:2 },
+  { u:4, q:"I ___ think that online banking is safe.", o:["doesn't", "don't", "not"], c:1 },
+  { u:4, q:"Professor Lang ___ about climate change tomorrow.", o:["is going talk", "is going to talk", "going to talk"], c:1 },
+  { u:4, q:"That was ___ storm of the year.", o:["the baddest", "worse", "the worst"], c:2 },
+  { u:4, q:"Today isn't ___ yesterday.", o:["hotter than", "hotter as", "more hot than"], c:0 },
+  { u:4, q:"This test isn't ___ the last one.", o:["as difficult than", "as difficult as", "more difficult as"], c:1 },
+  { u:4, q:"I ___ that learning English online is great.", o:["believe", "view", "seems"], c:0 },
+  { u:4, q:"I ___ with you this weekend. It's already planned.", o:["comes", "coming", "am coming"], c:2 },
+  { u:4, q:"Choose the correct sentence:", o:["We decided going.", "We decided to go.", "We decided go."], c:1 },
+  { u:4, q:"Choose the correct sentence:", o:["He is the most dangerous.", "He is the most dangerouser.", "He is the dangerousest."], c:0 },
+  { u:4, q:"Did they finish ___ the report?", o:["writing", "to write", "write"], c:0 },
+  { u:4, q:"We ___ finish on time.", o:["probably aren't", "won't probably", "probably won't"], c:2 },
+  { u:4, q:"She's very tired. She ___ fall asleep.", o:["will to", "is going to", "goes to"], c:1 },
+  { u:4, q:"Which village is ___ from here?", o:["the most far", "the farest", "the farthest"], c:2 },
+  { u:4, q:"Choose the correct sentence:", o:["Cairo is as hot than Dubai.", "Cairo is as hot as Dubai.", "Cairo is as hotter as Dubai."], c:1 },
+  { u:4, q:"Who is ___ student in your class?", o:["the most tall", "taller", "the tallest"], c:2 },
+  { u:4, q:"Choose the correct sentence:", o:["She wants watching a film.", "She wants to watch a film.", "She wants watch a film."], c:1 },
+  { u:4, q:"Please stop ___ so loudly!", o:["talking", "talks", "talk"], c:0 },
+  { u:4, q:"Is Everest ___ mountain in the world?", o:["higher", "the most high", "the highest"], c:2 },
+  { u:4, q:"Is Cairo ___ than London?", o:["hoter", "hotter", "more hot"], c:1 },
+  { u:4, q:"___ you going to study tonight?", o:["Do", "Are", "Will"], c:1 },
+  { u:4, q:"What ___ you do now?", o:["does", "are", "will"], c:2 },
+  { u:4, q:"I don't enjoy ___ up early.", o:["getting", "get", "to get"], c:0 },
+  { u:4, q:"Why did you decide ___ this course?", o:["to take", "take", "taking"], c:0 },
+  { u:4, q:"Choose the correct sentence:", o:["I enjoy learn.", "I enjoy to learn.", "I enjoy learning."], c:2 },
+  { u:4, q:"A: Does anybody want to come? B: OK, I ___ come.", o:["will", "going to", "am"], c:0 },
+  { u:4, q:"The team is very weak. They ___ win.", o:["aren't going", "don't going to", "aren't going to"], c:2 },
+  { u:4, q:"___ they visiting us next week?", o:["Is", "Are", "Do"], c:1 },
+  { u:4, q:"Is this ___ place in the city?", o:["the most old", "the oldest", "older"], c:1 },
+  { u:4, q:"Meghalaya is one of ___ places on Earth.", o:["the most wet", "wetter", "the wettest"], c:2 },
+  { u:4, q:"Because of climate change, we ___ have enough syrup.", o:["aren't", "don't will", "won't"], c:2 },
+  { u:4, q:"This isn't ___ place I've visited.", o:["the dangerousest", "the most dangerous", "more dangerous"], c:1 },
+  { u:4, q:"Choose the correct sentence:", o:["It is less useful than that.", "It is less more useful than that.", "It is less usefuller than that."], c:0 },
+  { u:4, q:"Sea ice is melting fast. Soon there ___ any left.", o:["won't going to be", "doesn't be", "isn't going to be"], c:2 },
+  { u:4, q:"Which is ___ month in Egypt?", o:["hotter", "the hottest", "the hotest"], c:1 },
+  { u:4, q:"She didn't finish ___ her homework.", o:["doing", "do", "to do"], c:0 },
+  { u:4, q:"Which word makes a prediction LESS certain than will?", o:["probably", "already", "never"], c:0 },
+  { u:4, q:"The food here is ___ than before.", o:["more good", "better", "gooder"], c:1 },
+  { u:4, q:"Let's go for a walk after we finish ___.", o:["listening", "to listen", "listen"], c:0 },
+  { u:4, q:"Next week, many people ___ to the meeting.", o:["comes", "coming", "are coming"], c:2 },
+  { u:4, q:"He ___ tonight; he's busy.", o:["isn't coming", "doesn't coming", "isn't come"], c:0 },
+  { u:4, q:"She is one of ___ students in the class.", o:["better", "the best", "the goodest"], c:1 },
+  { u:4, q:"Choose the correct sentence:", o:["She is the more hungriest girl.", "She is the hungriest girl.", "She is the most hungriest girl."], c:1 },
+  { u:4, q:"Do you enjoy ___ English?", o:["to learn", "learn", "learning"], c:2 },
+  /* ---------- Unit 6 (70 questions) ---------- */
+  { u:6, q:"A: Did she call you? B: No, she ___.", o:["wasn't", "doesn't", "didn't"], c:2 },
+  { u:6, q:"If you want to sell more, you ___ improve your advertising.", o:["shouldn't", "should", "are"], c:1 },
+  { u:6, q:"Be careful ___ to spend too much money.", o:["not", "don't", "no"], c:0 },
+  { u:6, q:"She's ___ experienced worker in the company. She started yesterday.", o:["the less", "the lowest", "the least"], c:2 },
+  { u:6, q:"A: Did you finish the report? B: Yes, I ___.", o:["was", "do", "did"], c:2 },
+  { u:6, q:"Did you ___ out the answer?", o:["found", "find", "finding"], c:1 },
+  { u:6, q:"A: Do they sell shoes? B: Yes, they ___.", o:["did", "does", "do"], c:2 },
+  { u:6, q:"___ the company sell food to shops now?", o:["Did", "Do", "Does"], c:2 },
+  { u:6, q:"___ your boss at the office now?", o:["Is", "Was", "Does"], c:0 },
+  { u:6, q:"The JLX company ___ food to supermarkets every day.", o:["sell", "sold", "sells"], c:2 },
+  { u:6, q:"Be careful not to ___ too many mistakes.", o:["making", "to make", "make"], c:2 },
+  { u:6, q:"Our profits were ___ of the last ten years.", o:["the lower", "the lowest", "the most low"], c:1 },
+  { u:6, q:"We ___ on time yesterday, so we missed the bus.", o:["aren't", "wasn't", "weren't"], c:2 },
+  { u:6, q:"When I ___ 18, I became an entrepreneur.", o:["will be", "was", "am"], c:1 },
+  { u:6, q:"Class A has 20 students. Class B has 30. Class A has ___ students than class B.", o:["less", "fewer", "least"], c:1 },
+  { u:6, q:"This year was ___ than last year.", o:["hoter", "hottest", "hotter"], c:2 },
+  { u:6, q:"Is your salary as ___ as Hassan's?", o:["high", "higher", "highest"], c:0 },
+  { u:6, q:"Why don't you ___ a new sign for the shop?", o:["to make", "make", "making"], c:1 },
+  { u:6, q:"Amal ___ a lot of information about the way people work.", o:["found out", "found up", "found down"], c:0 },
+  { u:6, q:"Calls take 5%, meetings 10%. We spend ___ time on calls than in meetings.", o:["more", "fewer", "less"], c:2 },
+  { u:6, q:"She ___ down some notes during the lecture.", o:["written", "wrote", "write"], c:1 },
+  { u:6, q:"If I were you, I ___ spend so much on signs.", o:["don't", "wouldn't", "won't"], c:1 },
+  { u:6, q:"She isn't ___ experienced worker in the team.", o:["the most", "most", "the more"], c:0 },
+  { u:6, q:"Here is the number. Please write ___ down.", o:["it", "them", "its"], c:0 },
+  { u:6, q:"Faisal had just enough money to ___ each month.", o:["get to", "get by", "get of"], c:1 },
+  { u:6, q:"Is your new job ___ than your old job?", o:["hardest", "harder", "more hard"], c:1 },
+  { u:6, q:"Martha ___ three new people last year.", o:["employs", "employ", "employed"], c:2 },
+  { u:6, q:"How do you ___ by on a small salary?", o:["get", "got", "getting"], c:0 },
+  { u:6, q:"If I ___ you, I would try to improve the signs.", o:["were", "am", "will be"], c:0 },
+  { u:6, q:"Which is ___ of the three offices?", o:["the larger", "the largest", "the largeest"], c:1 },
+  { u:6, q:"___ you start work at nine yesterday?", o:["Did", "Does", "Do"], c:0 },
+  { u:6, q:"Indra Nooyi ___ from Yale University in 2000.", o:["graduated", "graduate", "graduates"], c:0 },
+  { u:6, q:"I don't know the price, so I'll call the shop to ___.", o:["take over", "find out", "run out"], c:1 },
+  { u:6, q:"When he ___ the job, he moved to Dubai.", o:["got", "get", "gets"], c:0 },
+  { u:6, q:"Who is ___ person in your office?", o:["the tallest", "the taller", "the most tall"], c:0 },
+  { u:6, q:"If you want to bring in more customers, you should ___ social media.", o:["using", "use", "to use"], c:1 },
+  { u:6, q:"Our company is not as ___ as theirs.", o:["bigger", "biggest", "big"], c:2 },
+  { u:6, q:"When I was young, I ___ have a phone.", o:["didn't", "don't", "wasn't"], c:0 },
+  { u:6, q:"People wasted ___ time on the internet. It was 60% of their day.", o:["the most", "the more", "the many"], c:0 },
+  { u:6, q:"Monday is ___ day of the week for me.", o:["the busier", "the busiest", "the busyest"], c:1 },
+  { u:6, q:"She ___ to work every morning.", o:["walked", "walk", "walks"], c:2 },
+  { u:6, q:"My salary is not as ___ as yours.", o:["high", "more high", "higher"], c:0 },
+  { u:6, q:"We ___ the meeting last week because the manager was ill.", o:["don't have", "didn't have", "doesn't have"], c:1 },
+  { u:6, q:"She's ___ experienced worker in the team.", o:["the more", "most", "the most"], c:2 },
+  { u:6, q:"___ you work when you were a student?", o:["Do", "Were", "Did"], c:2 },
+  { u:6, q:"___ than 20 people helped others with their work.", o:["Fewer", "Least", "Many"], c:0 },
+  { u:6, q:"A: Does he work here? B: No, he ___.", o:["don't", "didn't", "doesn't"], c:2 },
+  { u:6, q:"___ you try to use social media?", o:["Why not", "Why don't", "Why aren't"], c:1 },
+  { u:6, q:"I think you should ___ more cheap items.", o:["sell", "selling", "to sell"], c:0 },
+  { u:6, q:"Nowadays, my boss ___ like long meetings.", o:["don't", "doesn't", "didn't"], c:1 },
+  { u:6, q:"When she graduated___ she opened a small shop.", o:["a comma ( , )", "a full stop ( . )", "nothing"], c:0 },
+  { u:6, q:"I didn't have a business ___ I was a student.", o:["which", "where", "when"], c:2 },
+  { u:6, q:"Why ___ you hire a sign designer?", o:["doesn't", "don't", "aren't"], c:1 },
+  { u:6, q:"___ I was 18, I became an entrepreneur.", o:["Which", "Whom", "When"], c:2 },
+  { u:6, q:"We didn't ___ over the project.", o:["take", "took", "taken"], c:0 },
+  { u:6, q:"This job is ___ than my last one.", o:["more good", "better", "gooder"], c:1 },
+  { u:6, q:"Workers spent ___ time on the phone. It was only 5%.", o:["the least", "the fewest", "the less"], c:0 },
+  { u:6, q:"You look tired. I think you ___ work so late.", o:["not", "aren't", "shouldn't"], c:2 },
+  { u:6, q:"Sandra ___ from Mark as the project manager.", o:["took over", "took by", "took at"], c:0 },
+  { u:6, q:"You spent $90 and he spent $60. Did he spend ___ money than you?", o:["fewer", "the least", "less"], c:2 },
+  { u:6, q:"Is Cairo ___ than Alexandria?", o:["biggest", "more big", "bigger"], c:2 },
+  { u:6, q:"They set up the company when they ___ at university.", o:["were", "are", "was"], c:0 },
+  { u:6, q:"I haven't finished yet. I ___ of time.", o:["ran up", "ran out", "ran off"], c:1 },
+  { u:6, q:"Why did he ___ at the chart so carefully?", o:["looked", "looks", "look"], c:2 },
+  { u:6, q:"Please ___ the address so you do not forget it.", o:["write down", "write by", "write at"], c:0 },
+  { u:6, q:"Where did you live when you ___ a child?", o:["did", "are", "were"], c:2 },
+  { u:6, q:"Why ___ you so tired right now?", o:["do", "were", "are"], c:2 },
+  { u:6, q:"This computer is ___ than that one.", o:["older", "more old", "oldest"], c:0 },
+  { u:6, q:"They ___ a new office in 2020. They opened it in 2021.", o:["don't open", "didn't opened", "didn't open"], c:2 },
+  { u:6, q:"My salary is as ___ as yours.", o:["higher", "high", "highest"], c:1 },
+  /* ---------- Unit 7 (85 questions) ---------- */
+  { u:7, q:"Did they have to wait? – Yes, they ___.", o:["did", "have", "had"], c:0 },
+  { u:7, q:"He is the ___ of three books.", o:["glass", "author", "piece"], c:1 },
+  { u:7, q:"He is the ___ of the school. He leads it.", o:["director", "glass", "piece"], c:0 },
+  { u:7, q:"I bought a ___ of rice.", o:["director", "kilo", "top"], c:1 },
+  { u:7, q:"We were ___ a cake when the lights went out.", o:["maked", "making", "makeing"], c:1 },
+  { u:7, q:"The contraction of “was not” is ___.", o:["wasn’t", "weren’t", "isn’t"], c:0 },
+  { u:7, q:"You ___ come to the party if you don’t want to. It’s your choice.", o:["must not", "don’t have to", "have to"], c:1 },
+  { u:7, q:"Last week I met the ___ of my friend.", o:["brother", "top", "glass"], c:0 },
+  { u:7, q:"They were ___ research for a presentation.", o:["did", "doing", "do"], c:1 },
+  { u:7, q:"They ___ doing research for a presentation yesterday.", o:["are", "were", "was"], c:1 },
+  { u:7, q:"Which phrase can start a concluding sentence?", o:["In summary", "Then", "Next"], c:0 },
+  { u:7, q:"___ he working at 9 pm yesterday?", o:["Were", "Is", "Was"], c:2 },
+  { u:7, q:"Did you ___ get up early yesterday?", o:["had to", "have to", "must"], c:1 },
+  { u:7, q:"Writers use in short, in summary or in ___ to end a paragraph.", o:["time", "conclusion", "example"], c:1 },
+  { u:7, q:"___ his long career, he took part in cinema and photography clubs.", o:["During", "Finally", "Nowadays"], c:0 },
+  { u:7, q:"The museum is free, so he ___ pay for a ticket.", o:["has to", "must", "doesn’t have to"], c:2 },
+  { u:7, q:"We ___ take an exam yesterday.", o:["had to", "must", "have to"], c:0 },
+  { u:7, q:"___ of all, I want to thank everyone.", o:["Finally", "First", "Next"], c:1 },
+  { u:7, q:"First, he studied. ___, he travelled. Finally, he came home.", o:["Next", "Finally", "First"], c:0 },
+  { u:7, q:"He ___ along the street when he saw an old friend.", o:["walks", "were walking", "was walking"], c:2 },
+  { u:7, q:"In ___, it is difficult to compete if you don’t practise.", o:["short", "first", "example"], c:0 },
+  { u:7, q:"___, he was very interested in photography. He was a student then.", o:["Nowadays", "Finally", "At that time"], c:2 },
+  { u:7, q:"People ___ be rich to be good role models.", o:["do not have to", "must", "has to"], c:0 },
+  { u:7, q:"I was walking home when it ___ to rain.", o:["starts", "starting", "started"], c:2 },
+  { u:7, q:"___ you waiting for me outside?", o:["Were", "Did", "Was"], c:0 },
+  { u:7, q:"It is not necessary for you to come. = You ___ come.", o:["must not", "don’t have to", "should"], c:1 },
+  { u:7, q:"Where ___ she living when she met Dr Ramos?", o:["were", "was", "did"], c:1 },
+  { u:7, q:"Which phrase introduces an example?", o:["In conclusion", "First of all", "One example is"], c:2 },
+  { u:7, q:"After the holiday, she felt ___.", o:["relaxed", "relaxing", "relax"], c:0 },
+  { u:7, q:"What ___ you do when the lights went out?", o:["were", "was", "did"], c:2 },
+  { u:7, q:"She ___ finish the report by Friday. It is required.", o:["must", "shouldn’t", "doesn’t have to"], c:0 },
+  { u:7, q:"Does he have to study? – No, he ___.", o:["don’t", "hasn’t", "doesn’t"], c:2 },
+  { u:7, q:"Did you ___ the news when it happened?", o:["heard", "hear", "hearing"], c:1 },
+  { u:7, q:"We were ___ by the prize for our achievement.", o:["excited", "excite", "exciting"], c:0 },
+  { u:7, q:"___ she have to wear a uniform?", o:["Is", "Do", "Does"], c:2 },
+  { u:7, q:"I woke up in the ___ of the night.", o:["owner", "middle", "top"], c:1 },
+  { u:7, q:"___ role models have to be honest?", o:["Must", "Do", "Does"], c:1 },
+  { u:7, q:"She is the ___ of a car company.", o:["glass", "piece", "owner"], c:2 },
+  { u:7, q:"___ his phone rang, Hiro was sleeping.", o:["During", "When", "Because"], c:1 },
+  { u:7, q:"They ___ studying at the library. They were at home.", o:["weren’t", "wasn’t", "don’t"], c:0 },
+  { u:7, q:"She ___ get up early on weekdays because her school starts at 7.", o:["have to", "has to", "must to"], c:1 },
+  { u:7, q:"She was ___ in the park when I saw her.", o:["runninging", "running", "runing"], c:1 },
+  { u:7, q:"Students ___ study hard. It is a good suggestion.", o:["didn’t have to", "must not", "should"], c:2 },
+  { u:7, q:"What punctuation follows “In conclusion” at the start of a sentence?", o:["a comma", "a colon", "a full stop"], c:0 },
+  { u:7, q:"Please may I have a ___ of milk?", o:["top", "director", "glass"], c:2 },
+  { u:7, q:"You ___ eat so much sugar. It’s bad for you.", o:["shouldn’t", "have to", "should"], c:0 },
+  { u:7, q:"The adjective form of surprise (a feeling) is ___.", o:["surprisied", "surprisd", "surprised"], c:2 },
+  { u:7, q:"Last year, he ___ wear a uniform, but now he doesn’t.", o:["must", "had to", "has to"], c:1 },
+  { u:7, q:"He was born ___ 1985.", o:["on", "in", "at"], c:1 },
+  { u:7, q:"It is important ___ study hard.", o:["to", "of", "for"], c:0 },
+  { u:7, q:"The adjective form of worry (a feeling) is ___.", o:["worryed", "worried", "worrid"], c:1 },
+  { u:7, q:"___ we have to bring our books tomorrow?", o:["Does", "Do", "Did"], c:1 },
+  { u:7, q:"My colleague was ___ in the points I made.", o:["interested", "interesting", "interest"], c:0 },
+  { u:7, q:"A concluding sentence is the ___ sentence in a paragraph.", o:["middle", "first", "last"], c:2 },
+  { u:7, q:"The adjective form of worry (the reason) is ___.", o:["worrying", "worriing", "worring"], c:0 },
+  { u:7, q:"He wasn’t studying when his friend called. He ___ TV.", o:["was watching", "watches", "were watching"], c:0 },
+  { u:7, q:"Please may I have a glass ___ milk?", o:["by", "of", "for"], c:1 },
+  { u:7, q:"While we ___ dinner, the lights went out.", o:["was having", "are having", "were having"], c:2 },
+  { u:7, q:"Who is the ___ of this shop?", o:["owner", "glass", "piece"], c:0 },
+  { u:7, q:"The contraction of “were not” is ___.", o:["wasn’t", "aren’t", "weren’t"], c:2 },
+  { u:7, q:"The music was calm and ___.", o:["relaxing", "relax", "relaxed"], c:0 },
+  { u:7, q:"Nakamatsu never got ___ of inventing.", o:["tiring", "tire", "tired"], c:2 },
+  { u:7, q:"Sultan ___ under his desk for his phone when he suddenly found 500 euros.", o:["was looking", "looks", "were looking"], c:0 },
+  { u:7, q:"Were they sleeping? – Yes, they ___.", o:["are", "were", "was"], c:1 },
+  { u:7, q:"Were you listening? – No, we ___.", o:["wasn’t", "weren’t", "aren’t"], c:1 },
+  { u:7, q:"He isn’t the director ___ the company.", o:["of", "with", "by"], c:0 },
+  { u:7, q:"___ she was thinking about the problem, she had an idea.", o:["But", "Then", "While"], c:2 },
+  { u:7, q:"The adjective form of surprise (the reason) is ___.", o:["surpriseing", "surprizing", "surprising"], c:2 },
+  { u:7, q:"Which punctuation is needed? “When his phone rang ___ Hiro slept.”", o:["a comma", "a full stop", "a question mark"], c:0 },
+  { u:7, q:"___ example is Thomas Edison’s work with Henry Ford.", o:["Other", "Any", "Another"], c:2 },
+  { u:7, q:"You ___ wear a uniform at our school. It is the rule.", o:["have to", "didn’t have to", "don’t have to"], c:0 },
+  { u:7, q:"Which phrase can begin a concluding sentence?", o:["In conclusion", "For example", "First of all"], c:0 },
+  { u:7, q:"What ___ you doing at 8 o’clock last night?", o:["did", "were", "was"], c:1 },
+  { u:7, q:"A concluding sentence ___ the main idea of the paragraph using different words.", o:["changes", "hides", "repeats"], c:2 },
+  { u:7, q:"Röntgen was using electricity when he ___ something strange.", o:["noticed", "was noticing", "notice"], c:0 },
+  { u:7, q:"Were you studying at the library? – Yes, I ___.", o:["was", "were", "am"], c:0 },
+  { u:7, q:"Do you have to wear a tie? – Yes, I ___.", o:["must", "have", "do"], c:2 },
+  { u:7, q:"Talking is not allowed in the exam. = You ___ talk in the exam.", o:["must not", "don’t have to", "should"], c:0 },
+  { u:7, q:"She is the ___ of a big company.", o:["glass", "piece", "chairman"], c:2 },
+  { u:7, q:"Was he working at the time? – No, he ___.", o:["wasn’t", "weren’t", "didn’t"], c:0 },
+  { u:7, q:"I wasn’t ___ the right way.", o:["go", "going", "went"], c:1 },
+  { u:7, q:"I travel to a ___ of countries.", o:["glass", "top", "lot"], c:2 },
+  { u:7, q:"She ___ listening when the teacher called her name.", o:["wasn’t", "weren’t", "isn’t"], c:0 },
+  { u:7, q:"Stories about simple inventions are pretty ___.", o:["bore", "bored", "boring"], c:2 },
+  { u:7, q:"I get ___ when I don’t have anybody to talk to.", o:["bored", "bore", "boring"], c:0 }
+];
+
+/* =====================================================================
+   App code (no need to edit below this line)
+   ===================================================================== */
+
+// localStorage is used only for: the access code, the student's email,
+// and a local copy of that student's saved words (so it works offline).
+const ACCESS_KEY = "englishStudy.accessCode";
+const EMAIL_KEY = "englishStudy.email";
+const PROG_PREFIX = "englishStudy.progress:";
+const EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => (
+  {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+};
+const ltr = (txt, cls) => `<span dir="ltr" lang="en"${cls ? ` class="${cls}"` : ""}>${esc(txt)}</span>`;
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode etc. */ } };
+
+// Drop malformed rows so one typo in your data can't break the app.
+const vocab = VOCAB.filter(v => v && v.w && v.a).map(v => Object.assign({}, v, { u: v.u == null ? "" : String(v.u) }));
+const grammar = GRAMMAR.filter(g => g && g.q && Array.isArray(g.o) && g.o.length >= 2 &&
+  Number.isInteger(g.c) && g.c >= 0 && g.c < g.o.length).map(g => Object.assign({}, g, { u: g.u == null ? "" : String(g.u) }));
+const units = [...new Set(vocab.map(v => v.u).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+const gUnits = [...new Set(grammar.map(g => g.u).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+const unitsOf = kind => kind === "grammar" ? gUnits : units;
+const keyOf = v => v.u + "|" + v.w.toLowerCase();
+
+/* ---------- student progress: key -> {s:"k"|"l", t:ms} ---------- */
+let P = {};
+let dirty = false, ver = 0, loaded = false, sync = "idle", loginErr = "";
+let email = lsGet(EMAIL_KEY) || "";
+let saveTimer = null, pushing = false;
+
+const enc = it => it.s + it.t.toString(36);
+const toWire = p => { const o = {}; for (const k in p) o[k] = enc(p[k]); return o; };
+function fromWire(w) {
+  const o = {};
+  if (!w || typeof w !== "object") return o;
+  for (const k in w) {
+    const v = w[k];
+    if (k.indexOf("|") < 1 || typeof v !== "string" || !/^[kl][0-9a-z]{1,10}$/.test(v)) continue;
+    o[k] = { s: v[0], t: parseInt(v.slice(1), 36) || 0 };
+  }
+  return o;
+}
+function merge(a, b) {
+  const o = Object.assign({}, a);
+  for (const k in b) if (!o[k] || b[k].t > o[k].t) o[k] = b[k];
+  return o;
+}
+function readLocal() {
+  try {
+    const j = JSON.parse(lsGet(PROG_PREFIX + email) || "{}");
+    return { items: fromWire(j.items), dirty: !!j.dirty };
+  } catch (e) { return { items: {}, dirty: false }; }
+}
+const writeLocal = () => lsSet(PROG_PREFIX + email, JSON.stringify({ items: toWire(P), dirty }));
+const status = v => (P[keyOf(v)] || {}).s;
+
+function markMany(list, s) {
+  const t = Date.now();
+  list.forEach(v => { P[keyOf(v)] = { s, t }; });
+  dirty = true; ver++;
+  persist();
+}
+const mark = (v, s) => markMany([v], s);
+
+function syncLabel() {
+  return ({
+    idle: "", loading: "جارٍ التحميل…", saving: "جارٍ الحفظ…", saved: "تم الحفظ ✓",
+    offline: "غير متصل — كلماتك محفوظة على جهازك وستُرفع لاحقًا",
+    local: "محفوظ على هذا الجهاز فقط"
+  })[sync] || "";
+}
+function setSync(s) {
+  sync = s;
+  const el = document.getElementById("syncTxt");
+  if (el) el.textContent = syncLabel();
+}
+
+async function call(opts, qs) {
+  const ac = new AbortController();
+  const to = setTimeout(() => ac.abort(), 12000);
+  try {
+    const r = await fetch(APP_URL + (qs || ""), Object.assign({ signal: ac.signal }, opts));
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "server");
+    return j;
+  } finally { clearTimeout(to); }
+}
+
+function persist() {
+  writeLocal();
+  if (!APP_URL) { setSync("local"); return; }
+  setSync("saving");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(push, 800);
+}
+
+async function push() {
+  if (!APP_URL || !email) return;
+  if (pushing) return;
+  pushing = true;
+  const v0 = ver, em = email;
+  try {
+    const j = await call({
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ email: em, items: toWire(P) })
+    });
+    if (email !== em) return;
+    P = merge(P, fromWire(j.items));
+    if (ver === v0) dirty = false;
+    writeLocal();
+    setSync(dirty ? "saving" : "saved");
+  } catch (e) {
+    if (email === em) { setSync("offline"); writeLocal(); }
+    pushing = false;
+    return;
+  }
+  pushing = false;
+  if (dirty && email === em) push();
+}
+
+async function login(em) {
+  email = em; lsSet(EMAIL_KEY, em);
+  loaded = false; sync = "loading";
+  const loc = readLocal();
+  P = loc.items; dirty = loc.dirty;
+  render();
+  if (APP_URL) {
+    try {
+      const j = await call({}, "?action=load&email=" + encodeURIComponent(em));
+      if (email !== em) return;
+      P = merge(P, fromWire(j.items));
+      setSync("saved");
+      if (dirty) push(); else writeLocal();
+    } catch (e) { if (email !== em) return; setSync("offline"); }
+  } else sync = "local";
+  loaded = true;
+  render();
+}
+
+function logout() {
+  clearTimeout(saveTimer);
+  email = ""; lsSet(EMAIL_KEY, ""); P = {}; dirty = false; loaded = false; sync = "idle"; loginErr = "";
+  S.cards = null; S.vocab = { phase: "setup" };
+  render("#email");
+}
+
+addEventListener("online", () => { if (email && dirty && APP_URL) push(); });
+addEventListener("pagehide", () => {
+  if (APP_URL && email && dirty && navigator.sendBeacon) {
+    try { navigator.sendBeacon(APP_URL, new Blob([JSON.stringify({ email, items: toWire(P) })], { type: "text/plain;charset=UTF-8" })); } catch (e) {}
+  }
+});
+
+/* ---------- state ---------- */
+let unlocked = !ACCESS_CODE || lsGet(ACCESS_KEY) === ACCESS_CODE;
+let gateErr = false;
+let tab = "cards";
+const S = { cards: null, vocab: { phase: "setup" }, grammar: { phase: "setup" } };
+const CFG = { cards: { units: null, mode: "all" }, vocab: { units: null, mode: "all" }, grammar: { units: null, mode: "all" } };
+const $wrap = document.querySelector(".wrap");
+const $app = document.getElementById("app");
+const $top = document.getElementById("top");
+
+/* ---------- rendering ---------- */
+function render(focusSel) {
+  let html;
+  if (!unlocked) html = gateView();
+  else if (!email) html = loginView();
+  else if (!loaded) html = `<section class="card note" role="status">جارٍ تحميل كلماتك…</section>`;
+  else html = tabsView() + '<main id="main">' + (tab === "cards" ? cardsView() : quizView(tab)) + "</main>";
+  $top.innerHTML = topView();
+  $app.innerHTML = html;
+  if (focusSel) {
+    const el = $app.querySelector(focusSel);
+    if (el) el.focus();
+  }
+}
+
+function topView() {
+  let h = "<h1>مذاكرة الإنجليزي</h1>";
+  if (unlocked && email) {
+    h += `<div class="acct"><span dir="ltr">${esc(email)}</span>
+      <span id="syncTxt" role="status" aria-live="polite">${esc(syncLabel())}</span>
+      <button type="button" class="link" data-act="logout">تغيير الحساب</button></div>`;
+  }
+  return h;
+}
+
+function gateView() {
+  return `<section class="card gate">
+    <h2>اكتب كود الدخول</h2>
+    <form id="gate" novalidate>
+      <label class="sr" for="code">كود الدخول</label>
+      <input id="code" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"${gateErr ? ' aria-invalid="true" aria-describedby="gerr"' : ""}>
+      <button class="btn block" type="submit">دخول</button>
+    </form>
+    ${gateErr ? '<p id="gerr" class="err" role="alert">الكود غير صحيح</p>' : ""}
+  </section>`;
+}
+
+function loginView() {
+  return `<section class="card gate">
+    <h2>سجّل بإيميلك</h2>
+    <p class="muted">اكتب إيميلك لنحفظ لك الكلمات التي تريد مراجعتها، وتجدها عند رجوعك من أي جهاز.</p>
+    <form id="login" novalidate>
+      <label class="sr" for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="name@example.com"${loginErr ? ' aria-invalid="true" aria-describedby="lerr"' : ""}>
+      <button class="btn block" type="submit">متابعة</button>
+    </form>
+    ${loginErr ? `<p id="lerr" class="err" role="alert">${esc(loginErr)}</p>` : ""}
+    <p class="small">لا توجد كلمة مرور: استخدم إيميلك الشخصي فقط.</p>
+  </section>`;
+}
+
+function tabsView() {
+  const t = [["cards", "البطاقات"], ["vocab", "اختبار الكلمات"], ["grammar", "بنك القواعد"]];
+  return '<nav class="tabs" aria-label="الأقسام">' + t.map(([k, l]) =>
+    `<button type="button" data-tab="${k}"${tab === k ? ' aria-current="page"' : ""}>${l}</button>`).join("") + "</nav>";
+}
+
+const emptyNote = msg => `<section class="card note">${msg}</section>`;
+
+/* ---------- word filters (units + my words), shared by cards and vocab quiz ---------- */
+const inUnits = (v, cfg) => cfg.units === null || cfg.units.has(v.u);
+const modeOk = (v, m) => m === "all" || (m === "new" && !status(v)) || (m === "learning" && status(v) === "l") || (m === "known" && status(v) === "k");
+const poolFor = kind => vocab.filter(v => inUnits(v, CFG[kind]) && modeOk(v, CFG[kind].mode));
+const grammarPool = () => grammar.filter(g => inUnits(g, CFG.grammar));
+
+function filterView(kind) {
+  const cfg = CFG[kind];
+  let h = "";
+  const us = unitsOf(kind);
+  if (us.length) {
+    h += `<span class="lbl" id="ulbl-${kind}">اليونتات</span><div class="chips" role="group" aria-labelledby="ulbl-${kind}">
+      <button type="button" class="chip" data-act="unit" data-u="all" aria-pressed="${cfg.units === null}">الكل</button>` +
+      us.map(u => `<button type="button" class="chip" data-act="unit" data-u="${esc(u)}" aria-pressed="${cfg.units !== null && cfg.units.has(u)}"><span dir="ltr">Unit ${esc(u)}</span></button>`).join("") + "</div>";
+  }
+  if (kind === "grammar") return h;
+  const base = vocab.filter(v => inUnits(v, cfg));
+  const n = m => base.filter(v => modeOk(v, m)).length;
+  const modes = [["all", "كل الكلمات"], ["new", "كلمات لم أصنّفها بعد"], ["learning", "كلمات أتعلمها"], ["known", "كلمات أعرفها"]];
+  h += `<span class="lbl" id="mlbl-${kind}">نوع الكلمات</span><div class="opts tight" role="radiogroup" aria-labelledby="mlbl-${kind}">` +
+    modes.map(([m, l]) => `<button type="button" role="radio" class="opt" aria-checked="${cfg.mode === m}" data-act="mode" data-m="${m}"><span>${l}</span><span class="mark">${n(m)}</span></button>`).join("") + "</div>";
+  return h;
+}
+
+/* ---------- flashcards ---------- */
+function startCards(list) {
+  S.cards = { deck: shuffle(list), i: 0, flipped: false, seen: false, known: 0, learning: 0, learnList: [], done: false };
+}
+
+function barHtml(c) {
+  const t = c.deck.length;
+  return `<div class="bar" role="img" aria-label="أعرف ${c.known} وأتعلم ${c.learning} من ${t}">
+    <i class="k" style="width:${c.known / t * 100}%"></i><i class="l" style="width:${c.learning / t * 100}%"></i></div>`;
+}
+
+const unitPill = v => v.u ? `<span class="pos unit" dir="ltr">Unit ${esc(v.u)}</span>` : "";
+
+function cardsView() {
+  if (!vocab.length) return emptyNote("أضف كلمات إلى المصفوفة VOCAB أولًا.");
+  if (!S.cards) {
+    const pool = poolFor("cards");
+    return `<section class="card">
+      <h2 id="setup" tabindex="-1">بطاقات الكلمات</h2>
+      ${filterView("cards")}
+      <button class="btn block" type="button" data-act="startcards"${pool.length ? "" : " disabled"}>${pool.length ? `ابدأ (${pool.length} كلمة)` : "لا توجد كلمات بهذا الاختيار"}</button>
+    </section>`;
+  }
+  const c = S.cards, total = c.deck.length;
+  if (c.done) {
+    return `<section class="card center">
+      <h2 id="sum" tabindex="-1">انتهت البطاقات</h2>
+      <p>عرفت <b>${c.known}</b> من ${total}، وأضفت للمراجعة <b>${c.learning}</b>. تم حفظ ذلك في حسابك.</p>
+      ${barHtml(c)}
+      <div class="stack" style="margin-top:16px">
+        ${c.learning ? `<button class="btn amber block" type="button" data-act="review">راجع كلمات «أتعلم» من هذه الجولة (${c.learning})</button>` : ""}
+        <button class="btn ghost block" type="button" data-act="restart">اختيار كلمات أخرى</button>
+      </div></section>`;
+  }
+  const w = c.deck[c.i];
+  const remaining = total - c.known - c.learning;
+  return `${barHtml(c)}
+    <div class="stats">
+      <span class="pill k">أعرف: ${c.known}</span>
+      <span class="pill l">أتعلم: ${c.learning}</span>
+      <span class="pill">المتبقي: ${remaining}</span>
+    </div>
+    <div class="scene">
+      <button type="button" class="flip${c.flipped ? " flipped" : ""}" data-act="flip" aria-pressed="${c.flipped}">
+        <span class="face front" aria-hidden="${c.flipped}">
+          ${ltr(w.w, "en big")}${w.p ? `<span class="pos">${esc(w.p)}</span>` : ""}${unitPill(w)}
+        </span>
+        <span class="face back" aria-hidden="${!c.flipped}">
+          <span class="ar">${esc(w.a)}</span>${ltr(w.w, "en small")}${unitPill(w)}
+        </span>
+        <span class="sr">اضغط لقلب البطاقة</span>
+      </button>
+    </div>
+    <p class="hint" id="hint">${c.seen ? "هل تعرف هذه الكلمة؟" : "اضغط على البطاقة لقلبها"}</p>
+    <div class="actions${c.seen ? " show" : ""}" id="actions">
+      <button class="btn" type="button" data-act="know"${c.seen ? "" : " disabled"}>أعرف</button>
+      <button class="btn amber" type="button" data-act="learn"${c.seen ? "" : " disabled"}>أتعلم</button>
+    </div>`;
+}
+
+function flipCard() {
+  const c = S.cards;
+  if (!c || c.done) return;
+  c.flipped = !c.flipped;
+  if (c.flipped) c.seen = true;
+  const card = $app.querySelector(".flip");
+  card.classList.toggle("flipped", c.flipped);
+  card.setAttribute("aria-pressed", c.flipped);
+  card.querySelector(".front").setAttribute("aria-hidden", c.flipped);
+  card.querySelector(".back").setAttribute("aria-hidden", !c.flipped);
+  if (c.seen) {
+    $app.querySelector("#actions").classList.add("show");
+    $app.querySelectorAll("#actions button").forEach(b => { b.disabled = false; });
+    $app.querySelector("#hint").textContent = "هل تعرف هذه الكلمة؟";
+  }
+}
+
+function rateCard(knows) {
+  const c = S.cards;
+  if (!c || !c.seen) return;
+  const w = c.deck[c.i];
+  if (knows) c.known++; else { c.learning++; c.learnList.push(w); }
+  mark(w, knows ? "k" : "l");
+  c.i++; c.flipped = false; c.seen = false;
+  if (c.i >= c.deck.length) c.done = true;
+  render(c.done ? "#sum" : '[data-act="flip"]');
+}
+
+/* ---------- quizzes (vocabulary + grammar share one engine) ---------- */
+function quizView(kind) {
+  const bank = kind === "vocab" ? vocab : grammar;
+  const min = kind === "vocab" ? 3 : 1;
+  if (bank.length < min) {
+    return emptyNote(kind === "vocab"
+      ? "أضف 3 كلمات على الأقل في المصفوفة VOCAB."
+      : "أضف أسئلة في المصفوفة GRAMMAR أولًا.");
+  }
+  const q = S[kind];
+  if (q.phase === "setup") return setupView(kind);
+  if (q.phase === "play") return questionView(kind, q);
+  return resultView(kind, q);
+}
+
+function setupView(kind) {
+  const isV = kind === "vocab";
+  const n = isV ? poolFor("vocab").length : grammarPool().length;
+  const sizes = [10, 20, 50].filter(x => x < n);
+  const btns = n ? sizes.map(x => `<button class="btn block" type="button" data-act="start" data-n="${x}">${x} سؤال</button>`).join("") +
+    `<button class="btn amber block" type="button" data-act="start" data-n="${n}">كل الأسئلة (${n})</button>`
+    : `<p class="note">لا توجد ${isV ? "كلمات" : "أسئلة"} بهذا الاختيار.</p>`;
+  return `<section class="card">
+    <h2 id="setup" tabindex="-1">${isV ? "اختبار الكلمات" : "بنك القواعد"}</h2>
+    ${filterView(kind)}
+    <p class="muted">كم سؤالًا تريد؟ الأسئلة تُختار عشوائيًا في كل محاولة.</p>
+    <div class="stack">${btns}</div></section>`;
+}
+
+// Words of a meaning, ignoring diacritics and tiny connector words, so that two
+// meanings sharing a word (e.g. "يعتني بـ" and "يعتني (بـ)") are never offered
+// together: the quiz must have exactly one correct option.
+const STOP = new Set(["في", "على", "من", "إلى", "عن", "مع", "أو", "بـ", "لـ", "ب", "ل", "و"]);
+const sig = a => new Set(a.replace(/[ً-ْـ]/g, "").split(/[\s/()،]+/).filter(t => t.length > 1 && !STOP.has(t)));
+const overlaps = (x, y) => { for (const t of x) if (y.has(t)) return true; return false; };
+
+function vocabQ(item) {
+  const mine = sig(item.a), seen = new Set([item.a]), ds = [];
+  const pool = shuffle(vocab);
+  for (const strict of [true, false]) {          // 2nd pass only if the bank is tiny
+    for (const v of pool) {
+      if (ds.length === 2) break;
+      if (v === item || seen.has(v.a)) continue;
+      if (strict && overlaps(mine, sig(v.a))) continue;
+      seen.add(v.a); ds.push(v.a);
+    }
+  }
+  return { item, opts: shuffle([{ t: item.a, ok: true }, ...ds.map(t => ({ t, ok: false }))]) };
+}
+function grammarQ(item) {
+  return { item, opts: item.o.map((t, i) => ({ t, ok: i === item.c })) };
+}
+
+function startQuiz(kind, n) {
+  const bank = kind === "vocab" ? poolFor("vocab") : grammarPool();
+  const qs = shuffle(bank).slice(0, Math.min(n, bank.length)).map(kind === "vocab" ? vocabQ : grammarQ);
+  S[kind] = { phase: "play", qs, n: qs.length, i: 0, sel: null, checked: false, score: 0, wrong: [], added: false };
+}
+
+function filled(item, ans) {
+  const m = item.q.match(/_{2,}/);
+  if (!m) return `<b>${esc(ans)}</b>`;
+  return esc(item.q.slice(0, m.index)) + `<b>${esc(ans)}</b>` + esc(item.q.slice(m.index + m[0].length));
+}
+
+function questionView(kind, q) {
+  const cur = q.qs[q.i], total = q.qs.length, isG = kind === "grammar";
+  const right = cur.opts.find(o => o.ok);
+  const chosen = q.sel === null ? null : cur.opts[q.sel];
+
+  const prompt = isG
+    ? `<span class="lbl">اختر الإجابة الصحيحة ${unitPill(cur.item)}</span>
+       <p class="qtext" id="qh" tabindex="-1" dir="ltr" lang="en">${esc(cur.item.q)}</p>`
+    : `<span class="lbl">ما معنى هذه الكلمة؟</span>
+       <div id="qh" tabindex="-1"><div class="qword" dir="ltr" lang="en">${esc(cur.item.w)}</div>
+       ${cur.item.p ? `<span class="pos">${esc(cur.item.p)}</span> ` : ""}${unitPill(cur.item)}</div>`;
+
+  const opts = cur.opts.map((o, i) => {
+    let cls = "opt", mark = "", sr = "";
+    if (q.checked) {
+      if (o.ok) { cls += " ok"; mark = "✓"; sr = " — الإجابة الصحيحة"; }
+      else if (q.sel === i) { cls += " bad"; mark = "✗"; sr = " — إجابتك الخاطئة"; }
+    }
+    return `<button type="button" role="radio" aria-checked="${q.sel === i}" class="${cls}" data-act="pick" data-i="${i}"${q.checked ? " disabled" : ""}${isG ? ' dir="ltr" lang="en"' : ""}>
+      <span>${esc(o.t)}${sr ? `<span class="sr">${sr}</span>` : ""}</span><span class="mark" aria-hidden="true">${mark}</span></button>`;
+  }).join("");
+
+  let feedback = "", button;
+  if (q.checked) {
+    const ok = chosen.ok;
+    feedback = `<div class="feedback ${ok ? "ok" : "bad"}" id="fb" tabindex="-1">
+      <strong>${ok ? "إجابة صحيحة" : "إجابة خاطئة"}</strong>
+      ${isG && !ok ? `<p><span class="lbl">الجملة الصحيحة:</span><span dir="ltr" lang="en" style="display:block">${filled(cur.item, right.t)}</span></p>` : ""}
+      ${!isG && !ok ? `<p>الإجابة الصحيحة: <b>${esc(right.t)}</b></p>` : ""}
+      ${isG && cur.item.e ? `<p>${esc(cur.item.e)}</p>` : ""}
+    </div>`;
+    button = `<button class="btn block" type="button" data-act="next">${q.i === total - 1 ? "عرض النتيجة" : "التالي"}</button>`;
+  } else {
+    button = `<button class="btn block" type="button" data-act="check"${q.sel === null ? " disabled" : ""}>تحقق من إجابتك</button>`;
+  }
+
+  return `<section class="card">
+    <div class="qhead"><span>سؤال ${q.i + 1} من ${total}</span><span>الدرجة: ${q.score}</span></div>
+    <div class="bar thin"><i class="k" style="width:${q.i / total * 100}%"></i></div>
+    ${prompt}
+    <div class="opts" role="radiogroup" aria-labelledby="qh">${opts}</div>
+    ${feedback}${button}
+  </section>`;
+}
+
+function resultView(kind, q) {
+  const total = q.n, pct = Math.round(q.score / total * 100);
+  const msg = pct >= 80 ? "ممتاز! استمر على هذا المستوى."
+    : pct >= 50 ? "جيد، راجع أخطاءك وجرّب مرة أخرى."
+    : "لا بأس، راجع الأخطاء وأعد المحاولة.";
+  const items = q.wrong.map(cur => {
+    const right = cur.opts.find(o => o.ok);
+    return kind === "vocab"
+      ? `<li>${ltr(cur.item.w)} — ${esc(right.t)}</li>`
+      : `<li dir="ltr" lang="en">${filled(cur.item, right.t)}</li>`;
+  }).join("");
+  const addBtn = kind === "vocab" && q.wrong.length
+    ? (q.added ? `<p class="note" role="status">تمت إضافة ${q.wrong.length} كلمة إلى «أتعلم» ✓</p>`
+      : `<button class="btn amber block" type="button" data-act="addwrong">أضف الكلمات الخاطئة إلى «أتعلم» (${q.wrong.length})</button>`) : "";
+  return `<section class="card center">
+    <h2 id="res" tabindex="-1">النتيجة النهائية</h2>
+    <div class="score" dir="ltr">${q.score} / ${total}</div>
+    <p>${pct}% — ${msg}</p>
+    ${q.wrong.length ? `<h2 style="font-size:1rem;margin-top:14px">راجع أخطاءك</h2><ul class="review">${items}</ul>` : ""}
+    <div class="stack" style="margin-top:16px">
+      ${addBtn}
+      <button class="btn block" type="button" data-act="again">اختبار جديد بنفس العدد</button>
+      <button class="btn ghost block" type="button" data-act="setup">تغيير الاختيار أو العدد</button>
+    </div></section>`;
+}
+
+/* ---------- events ---------- */
+$wrap.addEventListener("submit", e => {
+  if (e.target.id === "gate") {
+    e.preventDefault();
+    const v = $app.querySelector("#code").value.trim();
+    if (v === ACCESS_CODE) {
+      lsSet(ACCESS_KEY, ACCESS_CODE); unlocked = true; gateErr = false;
+      if (email) login(email); else render("#email");
+    } else { gateErr = true; render("#code"); }
+  } else if (e.target.id === "login") {
+    e.preventDefault();
+    const v = $app.querySelector("#email").value.trim().toLowerCase();
+    if (!EMAIL_RE.test(v) || v.length > 120) { loginErr = "اكتب إيميلًا صحيحًا"; render("#email"); }
+    else { loginErr = ""; login(v); }
+  }
+});
+
+$wrap.addEventListener("click", e => {
+  const t = e.target.closest("[data-act],[data-tab]");
+  if (!t || !$wrap.contains(t)) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; render(`[data-tab="${tab}"]`); return; }
+
+  const kind = tab, q = S[kind];
+  switch (t.dataset.act) {
+    case "logout": logout(); break;
+
+    case "unit": {
+      const cfg = CFG[kind], u = t.dataset.u;
+      if (u === "all") cfg.units = null;
+      else {
+        const set = new Set(cfg.units || []);
+        if (set.has(u)) set.delete(u); else set.add(u);
+        cfg.units = (set.size === 0 || set.size === unitsOf(kind).length) ? null : set;
+      }
+      render(`[data-act="unit"][data-u="${CSS.escape(u)}"]`);
+      break;
+    }
+    case "mode": CFG[kind].mode = t.dataset.m; render(`[data-m="${t.dataset.m}"]`); break;
+
+    case "startcards": startCards(poolFor("cards")); render('[data-act="flip"]'); break;
+    case "flip": flipCard(); break;
+    case "know": rateCard(true); break;
+    case "learn": rateCard(false); break;
+    case "restart": S.cards = null; render("#setup"); break;
+    case "review": { const list = S.cards.learnList; startCards(list); render('[data-act="flip"]'); break; }
+
+    case "start": startQuiz(kind, parseInt(t.dataset.n, 10)); render("#qh"); break;
+    case "pick":
+      if (q.checked) break;
+      q.sel = parseInt(t.dataset.i, 10);
+      render(`[data-i="${q.sel}"]`);
+      break;
+    case "check": {
+      if (q.sel === null || q.checked) break;
+      const cur = q.qs[q.i];
+      q.checked = true;
+      if (cur.opts[q.sel].ok) q.score++; else q.wrong.push(cur);
+      render("#fb");
+      break;
+    }
+    case "next":
+      if (q.i >= q.qs.length - 1) { q.phase = "result"; render("#res"); }
+      else { q.i++; q.sel = null; q.checked = false; render("#qh"); }
+      break;
+    case "addwrong": markMany(q.wrong.map(c => c.item), "l"); q.added = true; render("#res"); break;
+    case "again": startQuiz(kind, q.n); render("#qh"); break;
+    case "setup": S[kind] = { phase: "setup" }; render("#setup"); break;
+  }
+});
+
+if (unlocked && email) login(email); else render(unlocked ? "#email" : null);
+</script>
+</body>
+</html>
