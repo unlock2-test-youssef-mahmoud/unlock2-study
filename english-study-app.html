@@ -1165,7 +1165,7 @@ function topView() {
       <span class="nmwrap"><span class="nm" dir="ltr" lang="en">${esc(TEACHER_NAME)}</span><span class="sub" dir="ltr" lang="en">${esc(COURSE_LABEL)}</span></span></div></div>
     <h1 class="sr">${esc(TEACHER_NAME)} — ${esc(COURSE_LABEL)}</h1>`;
   if (unlocked && email) {
-    h += `<div class="acct"><span dir="ltr">${esc(email)}</span>
+    h += `<div class="acct">
       <span id="syncTxt" role="status" aria-live="polite">${esc(syncLabel())}</span>
       <button type="button" class="link" data-act="logout">تغيير الحساب</button></div>`;
   }
