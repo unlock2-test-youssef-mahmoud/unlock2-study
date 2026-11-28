@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6feb">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unlock 2">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="color-scheme" content="light dark">
 <title>مذاكرة الإنجليزي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1463,6 +1470,7 @@ function resultView(kind, q) {
     <p>${pct}% — ${msg}</p>
     ${q.wrong.length ? `<h2 style="font-size:1rem;margin-top:14px">راجع أخطاءك</h2><ul class="review">${items}</ul>` : ""}
     <div class="stack" style="margin-top:16px">
+      ${q.wrong.length ? `<button class="btn amber block" type="button" data-act="retrywrong">إعادة الاختبار (${q.wrong.length})</button>` : ""}
       ${addBtn}
       <button class="btn block" type="button" data-act="again">اختبار جديد بنفس العدد</button>
       <button class="btn ghost block" type="button" data-act="setup">تغيير الاختيار أو العدد</button>
@@ -1920,6 +1928,8 @@ $wrap.addEventListener("click", e => {
       else { q.i++; q.sel = null; q.checked = false; render("#qh"); }
       break;
     case "addwrong": markMany(q.wrong.map(c => c.item), "l"); q.added = true; render("#res"); break;
+    case "retrywrong": { const qs = shuffle(q.wrong.map(c => c.item)).map(kind === "vocab" ? vocabQ : grammarQ);
+      S[kind] = { phase: "play", qs, n: qs.length, i: 0, sel: null, checked: false, score: 0, wrong: [], added: false }; render("#qh"); break; }
     case "again": startQuiz(kind, q.n); render("#qh"); break;
     case "setup": S[kind] = { phase: "setup" }; render("#setup"); break;
   }
@@ -1927,5 +1937,6 @@ $wrap.addEventListener("click", e => {
 
 if (unlocked && email) login(email); else render(unlocked ? "#email" : null);
 </script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>
