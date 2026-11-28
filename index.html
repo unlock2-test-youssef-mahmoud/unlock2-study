@@ -15,7 +15,8 @@
 <title>مذاكرة الإنجليزي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playpen+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>try{var d=document.documentElement,t=localStorage.getItem("englishStudy.theme"),f=localStorage.getItem("englishStudy.fs");if(t==="dark"||t==="light")d.setAttribute("data-theme",t);if(f==="1"||f==="2")d.setAttribute("data-fs",f)}catch(e){}</script>
 <style>
 :root{
   --bg:#f3f6fb; --card:#ffffff; --text:#16233b; --muted:#5a6a82; --line:#d9e1ee;
@@ -25,18 +26,27 @@
   --shadow:0 2px 10px rgba(22,35,59,.08);
 }
 @media (prefers-color-scheme:dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#0d1320; --card:#162033; --text:#e8eef9; --muted:#9fb0c8; --line:#2a3850;
     --blue-text:#6aa6ff; --blue-soft:#18294a; --amber-soft:#3a2f10;
     --ok:#4cc16a; --ok-bg:#12301c; --bad:#ff7b84; --bad-bg:#3a161b; --shadow:none;
   }
 }
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d1320; --card:#162033; --text:#e8eef9; --muted:#9fb0c8; --line:#2a3850;
+  --blue-text:#6aa6ff; --blue-soft:#18294a; --amber-soft:#3a2f10;
+  --ok:#4cc16a; --ok-bg:#12301c; --bad:#ff7b84; --bad-bg:#3a161b; --shadow:none;
+}
+:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+html[data-fs="1"]{font-size:112.5%}
+html[data-fs="2"]{font-size:125%}
 body{
   margin:0; background:var(--bg); color:var(--text);
-  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
-  font-size:16px; line-height:1.6;
+  font-family:"Playpen Sans","Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:1rem; line-height:1.6;
 }
 button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:520px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
@@ -148,6 +158,27 @@ a.link-brand:active{transform:scale(.99)}
   *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
 }
 .why{direction:rtl;text-align:right;line-height:1.9;margin:8px 0 0;padding-top:8px;border-top:1px dashed currentColor}.why .lbl{font-weight:800}.why .en{font-weight:700;color:var(--blue-text);unicode-bidi:isolate}
+
+/* bigger tap targets */
+.speak{width:54px;height:54px;font-size:1.4rem}
+.chip{min-height:48px;padding:8px 16px}
+.tabs button{padding:14px 4px}
+.opt{min-height:60px;padding:15px 16px}
+.btn{min-height:56px}
+.link{padding:12px 6px}
+/* tools row */
+.tools{display:flex;gap:8px;justify-content:flex-end;margin:-4px 0 10px}
+.tools button{min-width:48px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);font-weight:800;font-size:1.05rem;cursor:pointer;padding:0 10px}
+.tools button:active{transform:scale(.96)}.tools button:disabled{opacity:.4}
+/* swipe + confetti */
+.scene{touch-action:pan-y}
+.flip.swipe{transition:transform .22s ease-out,opacity .22s}
+.swipehint[hidden]{display:none}.swipehint{text-align:center;color:var(--muted);font-size:.9rem;margin:-4px 0 10px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.95;animation:fall linear forwards}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0) rotate(var(--rot))}}
+.cheer{font-size:1.15rem;font-weight:800;color:var(--ok)}
+.sharebtn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -1172,18 +1203,48 @@ function render(focusSel) {
   else html = tabsView() + '<main id="main">' + (tab === "cards" ? cardsView() : quizView(tab)) + "</main>";
   $top.innerHTML = topView();
   $app.innerHTML = html;
+  if ($app.querySelector("[data-celebrate]")) confetti();
   if (focusSel) {
     const el = $app.querySelector(focusSel);
     if (el) el.focus();
   }
 }
 
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+function isDark() {
+  const t = document.documentElement.getAttribute("data-theme");
+  return t ? t === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function fsLevel() { return parseInt(document.documentElement.getAttribute("data-fs") || "0", 10) || 0; }
+function setFs(n) { n = Math.max(0, Math.min(2, n)); document.documentElement.setAttribute("data-fs", String(n)); store.set("englishStudy.fs", String(n)); }
+function confetti() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = document.createElement("div"); box.className = "confetti"; box.setAttribute("aria-hidden", "true");
+  const colors = ["#1f6feb", "#f2b01e", "#1a7f37", "#cf222e", "#8e24aa", "#00bcd4"];
+  for (let i = 0; i < 46; i++) {
+    const p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+    p.style.animationDelay = (Math.random() * 0.5) + "s";
+    p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+    p.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 4200);
+}
 function topView() {
   const tag = TELEGRAM_URL ? `a class="brand link-brand" href="${esc(TELEGRAM_URL)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(TEACHER_NAME)} — Telegram"` : 'div class="brand"';
   let h = `<${tag}>
     <div class="who">${AVATAR ? `<img class="avatar" src="${esc(AVATAR)}" alt="${esc(TEACHER_NAME)}">` : `<span class="avatar" aria-hidden="true">${esc([...TEACHER_NAME.split(" ").map(w => w[0]).join(" ")].join(""))}</span>`}
       <span class="nmwrap"><span class="nm" dir="ltr" lang="en">${esc(TEACHER_NAME)}</span><span class="sub" dir="ltr" lang="en">${esc(COURSE_LABEL)}</span></span></div></${TELEGRAM_URL ? "a" : "div"}>
-    <h1 class="sr">${esc(TEACHER_NAME)} — ${esc(COURSE_LABEL)}</h1>`;
+    <h1 class="sr">${esc(TEACHER_NAME)} — ${esc(COURSE_LABEL)}</h1>
+    <div class="tools" role="group" aria-label="إعدادات العرض">
+      <button type="button" data-act="theme" aria-label="تبديل الوضع الليلي">${isDark() ? "☀️" : "🌙"}</button>
+      <button type="button" data-act="fsdown" aria-label="تصغير الخط"${fsLevel() === 0 ? " disabled" : ""}><span dir="ltr" style="font-size:.85em">A</span></button>
+      <button type="button" data-act="fsup" aria-label="تكبير الخط"${fsLevel() === 2 ? " disabled" : ""}><span dir="ltr" style="font-size:1.35em">A</span></button>
+    </div>`;
   if (unlocked && email) {
     h += `<div class="acct">
       <span id="syncTxt" role="status" aria-live="polite">${esc(syncLabel())}</span>
@@ -1308,6 +1369,7 @@ function cardsView() {
     </div>
     <div class="speakrow">${speakBtn(w.w)}</div>
     <p class="hint" id="hint">${c.seen ? "هل تعرف هذه الكلمة؟" : "اضغط على البطاقة لقلبها"}</p>
+    <p class="swipehint" id="swh"${c.seen ? "" : " hidden"}>اسحب البطاقة يمين = أعرف · يسار = أتعلم</p>
     <div class="actions${c.seen ? " show" : ""}" id="actions">
       <button class="btn" type="button" data-act="know"${c.seen ? "" : " disabled"}>أعرف</button>
       <button class="btn amber" type="button" data-act="learn"${c.seen ? "" : " disabled"}>أتعلم</button>
@@ -1328,6 +1390,7 @@ function flipCard() {
     $app.querySelector("#actions").classList.add("show");
     $app.querySelectorAll("#actions button").forEach(b => { b.disabled = false; });
     $app.querySelector("#hint").textContent = "هل تعرف هذه الكلمة؟";
+    const swh = $app.querySelector("#swh"); if (swh) swh.hidden = false;
   }
 }
 
@@ -1455,9 +1518,13 @@ function questionView(kind, q) {
 
 function resultView(kind, q) {
   const total = q.n, pct = Math.round(q.score / total * 100);
-  const msg = pct >= 80 ? "ممتاز! استمر على هذا المستوى."
-    : pct >= 50 ? "جيد، راجع أخطاءك وجرّب مرة أخرى."
-    : "لا بأس، راجع الأخطاء وأعد المحاولة.";
+  const msg = pct >= 80 ? "ما شاء الله! ممتاز، استمر على هذا المستوى 🎉"
+    : pct >= 50 ? "جيد! راجع أخطاءك وجرّب مرة أخرى 💪"
+    : "لا بأس، كل محاولة بتقرّبك أكتر. راجع الأخطاء وأعد المحاولة 🌱";
+  const celebrate = pct >= 80 && !q.celebrated; if (celebrate) q.celebrated = true;
+  const shareText = `جبت ${q.score} من ${total} (${pct}%) في ${kind === "vocab" ? "اختبار الكلمات" : "بنك القواعد"} — Unlock 2 مع ${TEACHER_NAME}`;
+  const shareUrl = /^https?:/.test(location.protocol) ? location.origin + location.pathname : "";
+  const shareHref = "https://t.me/share/url?url=" + encodeURIComponent(shareUrl || TELEGRAM_URL || "https://t.me") + "&text=" + encodeURIComponent(shareText);
   const items = q.wrong.map(cur => {
     const right = cur.opts.find(o => o.ok);
     return kind === "vocab"
@@ -1468,14 +1535,15 @@ function resultView(kind, q) {
     ? (q.added ? `<p class="note" role="status">تمت إضافة ${q.wrong.length} كلمة إلى «أتعلم» ✓</p>`
       : `<button class="btn amber block" type="button" data-act="addwrong">أضف الكلمات الخاطئة إلى «أتعلم» (${q.wrong.length})</button>`) : "";
   return `<section class="card center">
-    <h2 id="res" tabindex="-1">النتيجة النهائية</h2>
+    <h2 id="res" tabindex="-1"${celebrate ? ' data-celebrate="1"' : ""}>النتيجة النهائية</h2>
     <div class="score" dir="ltr">${q.score} / ${total}</div>
-    <p>${pct}% — ${msg}</p>
+    <p class="${pct >= 80 ? "cheer" : ""}">${pct}% — ${msg}</p>
     ${q.wrong.length ? `<h2 style="font-size:1rem;margin-top:14px">راجع أخطاءك</h2><ul class="review">${items}</ul>` : ""}
     <div class="stack" style="margin-top:16px">
       ${q.wrong.length ? `<button class="btn amber block" type="button" data-act="retrywrong">إعادة الاختبار (${q.wrong.length})</button>` : ""}
       ${addBtn}
       <button class="btn block" type="button" data-act="again">اختبار جديد بنفس العدد</button>
+      <a class="btn ghost block sharebtn" href="${shareHref}" target="_blank" rel="noopener noreferrer">📤 شارك نتيجتك على تليجرام</a>
       <button class="btn ghost block" type="button" data-act="setup">تغيير الاختيار أو العدد</button>
     </div></section>`;
 }
@@ -1866,6 +1934,33 @@ const speakBtn = (w, extra = "") => (canSpeak || AUDIO[slugOf(w)])
   ? `<button type="button" class="speak${extra}" data-act="speak" data-w="${esc(w)}" aria-label="نطق الكلمة">🔊</button>` : "";
 
 /* ---------- events ---------- */
+
+/* swipe the flashcard: right = I know it, left = still learning (only after it was flipped) */
+(function () {
+  let x0 = null, y0 = 0, el = null, dx = 0;
+  $wrap.addEventListener("touchstart", e => {
+    const c = S.cards; el = e.target.closest(".flip");
+    if (!el || !c || !c.seen || c.done || e.touches.length !== 1) { el = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; el.classList.remove("swipe"); el.style.transition = "none";
+  }, { passive: true });
+  $wrap.addEventListener("touchmove", e => {
+    if (!el || x0 === null) return;
+    dx = e.touches[0].clientX - x0;
+    const dy = e.touches[0].clientY - y0;
+    if (Math.abs(dy) > Math.abs(dx) * 1.3) return;
+    el.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg) rotateY(180deg)`;
+  }, { passive: true });
+  $wrap.addEventListener("touchend", () => {
+    if (!el || x0 === null) return;
+    const node = el, d = dx; el = null; x0 = null; node.style.transition = "";
+    if (Math.abs(d) > 80) {
+      node.classList.add("swipe");
+      node.style.transform = `translateX(${d > 0 ? 500 : -500}px) rotate(${d > 0 ? 25 : -25}deg) rotateY(180deg)`; node.style.opacity = "0";
+      setTimeout(() => rateCard(d > 0), 200);
+    } else { node.classList.add("swipe"); node.style.transform = ""; }
+  });
+})();
+
 $wrap.addEventListener("submit", e => {
   if (e.target.id === "gate") {
     e.preventDefault();
@@ -1891,6 +1986,9 @@ $wrap.addEventListener("click", e => {
   switch (t.dataset.act) {
     case "speak": speakWord(t.dataset.w); break;
     case "logout": logout(); break;
+    case "theme": { const nt = isDark() ? "light" : "dark"; document.documentElement.setAttribute("data-theme", nt); store.set("englishStudy.theme", nt); render('[data-act="theme"]'); return; }
+    case "fsdown": setFs(fsLevel() - 1); render('[data-act="fsdown"]'); return;
+    case "fsup": setFs(fsLevel() + 1); render('[data-act="fsup"]'); return;
 
     case "unit": {
       const cfg = CFG[kind], u = t.dataset.u;
