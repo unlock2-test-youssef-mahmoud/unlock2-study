@@ -1145,7 +1145,7 @@ let unlocked = !ACCESS_CODE || lsGet(ACCESS_KEY) === ACCESS_CODE;
 let gateErr = false;
 let tab = "cards";
 const S = { cards: null, vocab: { phase: "setup" }, grammar: { phase: "setup" } };
-const CFG = { cards: { units: null, mode: "learning" }, vocab: { units: null, mode: "learning" }, grammar: { units: null, mode: "all" } };
+const CFG = { cards: { units: null, mode: "all" }, vocab: { units: null, mode: "all" }, grammar: { units: null, mode: "all" } };
 const $wrap = document.querySelector(".wrap");
 const $app = document.getElementById("app");
 const $top = document.getElementById("top");
@@ -1168,7 +1168,7 @@ function render(focusSel) {
 function topView() {
   const tag = TELEGRAM_URL ? `a class="brand link-brand" href="${esc(TELEGRAM_URL)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(TEACHER_NAME)} — Telegram"` : 'div class="brand"';
   let h = `<${tag}>
-    <div class="who">${AVATAR ? `<img class="avatar" src="${esc(AVATAR)}" alt="Youssef Mahmoud">` : `<span class="avatar" aria-hidden="true">${esc([...TEACHER_NAME.split(" ").map(w => w[0]).join(" ")].join(""))}</span>`}
+    <div class="who">${AVATAR ? `<img class="avatar" src="${esc(AVATAR)}" alt="${esc(TEACHER_NAME)}">` : `<span class="avatar" aria-hidden="true">${esc([...TEACHER_NAME.split(" ").map(w => w[0]).join(" ")].join(""))}</span>`}
       <span class="nmwrap"><span class="nm" dir="ltr" lang="en">${esc(TEACHER_NAME)}</span><span class="sub" dir="ltr" lang="en">${esc(COURSE_LABEL)}</span></span></div></${TELEGRAM_URL ? "a" : "div"}>
     <h1 class="sr">${esc(TEACHER_NAME)} — ${esc(COURSE_LABEL)}</h1>`;
   if (unlocked && email) {
@@ -1216,10 +1216,7 @@ const emptyNote = msg => `<section class="card note">${msg}</section>`;
 /* ---------- word filters (units + my words), shared by cards and vocab quiz ---------- */
 const inUnits = (v, cfg) => cfg.units === null || cfg.units.has(v.u);
 const modeOk = (v, m) => m === "all" || (m === "new" && !status(v)) || (m === "learning" && status(v) === "l") || (m === "known" && status(v) === "k");
-// A student with nothing classified yet (first visit) would see an empty list, so
-// until the first word is marked, "learning" shows every word of the chosen units.
-const noneClassified = () => !vocab.some(v => status(v));
-const poolFor = kind => vocab.filter(v => inUnits(v, CFG[kind]) && (noneClassified() ? CFG[kind].mode === "learning" : modeOk(v, CFG[kind].mode)));
+const poolFor = kind => vocab.filter(v => inUnits(v, CFG[kind]) && modeOk(v, CFG[kind].mode));
 const grammarPool = () => grammar.filter(g => inUnits(g, CFG.grammar));
 
 function filterView(kind) {
@@ -1233,9 +1230,8 @@ function filterView(kind) {
   }
   if (kind === "grammar") return h;
   const base = vocab.filter(v => inUnits(v, cfg));
-  const n = m => first ? (m === "learning" ? base.length : 0) : base.filter(v => modeOk(v, m)).length;
-  const first = noneClassified();
-  const modes = [["learning", "كلمات أتعلمها"], ["known", "كلمات أعرفها"]];
+  const n = m => base.filter(v => modeOk(v, m)).length;
+  const modes = [["all", "كل الكلمات"], ["learning", "كلمات أتعلمها"], ["known", "كلمات أعرفها"]];
   h += `<span class="lbl" id="mlbl-${kind}">نوع الكلمات</span><div class="opts tight" role="radiogroup" aria-labelledby="mlbl-${kind}">` +
     modes.map(([m, l]) => `<button type="button" role="radio" class="opt" aria-checked="${cfg.mode === m}" data-act="mode" data-m="${m}"><span>${l}</span><span class="mark">${n(m)}</span></button>`).join("") + "</div>";
   return h;
