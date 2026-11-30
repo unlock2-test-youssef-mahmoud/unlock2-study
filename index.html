@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" href="icon-192.png">
+<meta name="description" content="كلمات وقواعد واختبارات بشرح عربي لكل وحدات Unlock 2.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Youssef Mahmoud">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="Unlock 2 — Youssef Mahmoud">
+<meta property="og:description" content="كلمات وقواعد واختبارات بشرح عربي لكل وحدات Unlock 2.">
+<meta property="og:image" content="og-all-units.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1350">
+<meta property="og:image:alt" content="Unlock 2 — كل الوحدات في تطبيق واحد">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Unlock 2 — Youssef Mahmoud">
+<meta name="twitter:description" content="كلمات وقواعد واختبارات بشرح عربي لكل وحدات Unlock 2.">
+<meta name="twitter:image" content="og-all-units.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6feb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1298,7 +1313,7 @@ function filterView(kind) {
   let h = "";
   const us = unitsOf(kind);
   if (us.length) {
-    h += `<div class="chips" role="group" aria-label="اليونتات">
+    h += `<div class="chips" role="group" aria-label="الوحدات">
       <button type="button" class="chip" data-act="unit" data-u="all" aria-pressed="${cfg.units === null}">الكل</button>` +
       us.map(u => `<button type="button" class="chip" data-act="unit" data-u="${esc(u)}" aria-pressed="${cfg.units !== null && cfg.units.has(u)}"><span dir="ltr">Unit ${esc(u)}</span></button>`).join("") + "</div>";
   }
